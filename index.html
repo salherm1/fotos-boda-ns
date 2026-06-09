@@ -11,76 +11,51 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet" />
   <style>
-    /* ── TOKENS ── */
     :root {
-      --cream:    #f5f0e8;
-      --warm:     #e8dcc8;
-      --gold:     #b8965a;
-      --gold-lt:  #d4ad72;
-      --dark:     #1a150f;
-      --muted:    #7a6a54;
-      --green:    #4a7c59;
-      --radius:   14px;
+      --cream:   #f5f0e8;
+      --warm:    #e8dcc8;
+      --gold:    #b8965a;
+      --gold-lt: #d4ad72;
+      --dark:    #1a150f;
+      --muted:   #7a6a54;
+      --radius:  14px;
     }
-
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     html { font-size: 16px; scroll-behavior: smooth; -webkit-tap-highlight-color: transparent; }
-
     body {
-      background: var(--dark);
-      color: var(--cream);
-      font-family: 'Jost', sans-serif;
-      font-weight: 300;
-      min-height: 100dvh;
-      overflow-x: hidden;
+      background: var(--dark); color: var(--cream);
+      font-family: 'Jost', sans-serif; font-weight: 300;
+      min-height: 100dvh; overflow-x: hidden;
     }
-
-    /* grain + glow */
     body::before {
-      content: '';
-      position: fixed; inset: 0; z-index: 0; pointer-events: none;
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none;
       background:
         radial-gradient(ellipse 80% 60% at 20% 10%, rgba(184,150,90,.13) 0%, transparent 60%),
         radial-gradient(ellipse 60% 80% at 80% 90%, rgba(184,150,90,.09) 0%, transparent 60%),
         radial-gradient(ellipse 100% 100% at 50% 50%, #1a150f 0%, #0d0a06 100%);
     }
     body::after {
-      content: '';
-      position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .3;
+      content: ''; position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: .3;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
     }
-
-    /* ── LAYOUT ── */
     .page {
       position: relative; z-index: 1;
-      max-width: 480px; margin: 0 auto;
-      padding: 0 20px 64px;
+      max-width: 480px; margin: 0 auto; padding: 0 20px 64px;
     }
-
-    /* ── HEADER ── */
+    /* HEADER */
     .header { text-align: center; padding: 52px 0 30px; }
     .monogram {
-      font-family: 'Cormorant Garamond', serif;
-      font-style: italic;
-      font-size: clamp(58px, 22vw, 90px);
-      font-weight: 300;
-      color: var(--gold);
-      line-height: 1;
-      letter-spacing: -.02em;
-      text-shadow: 0 2px 28px rgba(184,150,90,.35);
-      margin-bottom: 4px;
+      font-family: 'Cormorant Garamond', serif; font-style: italic;
+      font-size: clamp(58px, 22vw, 90px); font-weight: 300; color: var(--gold);
+      line-height: 1; letter-spacing: -.02em; text-shadow: 0 2px 28px rgba(184,150,90,.35); margin-bottom: 4px;
     }
     .monogram em { color: var(--cream); font-style: normal; font-weight: 200; font-size: .5em; margin: 0 10px; vertical-align: middle; }
-    .date-line {
-      font-size: 11px; letter-spacing: .32em; text-transform: uppercase;
-      color: var(--muted); font-weight: 200; margin-bottom: 26px;
-    }
+    .date-line { font-size: 11px; letter-spacing: .32em; text-transform: uppercase; color: var(--muted); font-weight: 200; margin-bottom: 26px; }
     .ornament { display: flex; align-items: center; gap: 14px; max-width: 160px; margin: 0 auto 22px; }
     .ornament::before, .ornament::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
     .ornament span { color: var(--gold); font-size: 12px; }
     .tagline { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 16.5px; color: var(--warm); letter-spacing: .04em; }
-
-    /* ── LANG ── */
+    /* LANG */
     .lang-bar { display: flex; justify-content: center; gap: 8px; margin-bottom: 28px; }
     .lang-btn {
       background: transparent; border: 1px solid rgba(184,150,90,.28);
@@ -89,24 +64,15 @@
       padding: 6px 18px; border-radius: 20px; cursor: pointer; transition: all .2s;
     }
     .lang-btn.active, .lang-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(184,150,90,.08); }
-
-    /* ── CARD ── */
+    /* CARD */
     .card {
-      background: rgba(255,255,255,.04);
-      border: 1px solid rgba(184,150,90,.14);
-      border-radius: var(--radius);
-      padding: 24px 22px;
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      margin-bottom: 14px;
+      background: rgba(255,255,255,.04); border: 1px solid rgba(184,150,90,.14);
+      border-radius: var(--radius); padding: 24px 22px;
+      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); margin-bottom: 14px;
     }
     .card-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: var(--gold-lt); margin-bottom: 6px; }
     .card-sub { font-size: 12.5px; color: var(--muted); line-height: 1.65; }
-
-    /* ── LANG TOGGLE CONTENT ── */
-    [lang-es], [lang-en] { display: none; }
-
-    /* ── DROP ZONE ── */
+    /* DROP ZONE */
     .drop-zone {
       border: 1.5px dashed rgba(184,150,90,.32); border-radius: 12px;
       padding: 32px 16px; text-align: center; cursor: pointer;
@@ -118,111 +84,78 @@
     .dz-icon  { font-size: 36px; display: block; margin-bottom: 9px; }
     .dz-label { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 17px; color: var(--warm); display: block; margin-bottom: 5px; }
     .dz-hint  { font-size: 11.5px; color: var(--muted); }
-
-    /* ── CAMERA ROW ── */
+    /* CAMERA */
     .cam-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 11px; }
     .cam-btn {
       background: rgba(184,150,90,.08); border: 1px solid rgba(184,150,90,.2);
       color: var(--warm); font-family: 'Jost', sans-serif; font-weight: 300;
       font-size: 13px; padding: 14px 8px; border-radius: 10px;
-      cursor: pointer; transition: all .2s;
-      display: flex; align-items: center; justify-content: center; gap: 8px;
+      cursor: pointer; transition: all .2s; display: flex; align-items: center; justify-content: center; gap: 8px;
     }
     .cam-btn:hover { background: rgba(184,150,90,.17); border-color: var(--gold); }
-
-    /* ── FILE COUNT ── */
+    /* FILE COUNT */
     .file-count {
-      display: inline-block; background: rgba(184,150,90,.12);
-      border: 1px solid rgba(184,150,90,.22); color: var(--gold-lt);
-      font-size: 11.5px; padding: 4px 14px; border-radius: 20px;
-      margin-top: 12px; letter-spacing: .07em;
+      display: inline-block; background: rgba(184,150,90,.12); border: 1px solid rgba(184,150,90,.22);
+      color: var(--gold-lt); font-size: 11.5px; padding: 4px 14px; border-radius: 20px; margin-top: 12px; letter-spacing: .07em;
     }
-
-    /* ── PREVIEW GRID ── */
+    /* PREVIEW */
     .preview-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
     .prev-item { position: relative; aspect-ratio: 1; border-radius: 8px; overflow: hidden; background: rgba(255,255,255,.06); }
     .prev-item img, .prev-item video { width: 100%; height: 100%; object-fit: cover; display: block; }
     .prev-rm {
-      position: absolute; top: 4px; right: 4px;
-      background: rgba(0,0,0,.7); border: none; color: #fff;
-      font-size: 15px; width: 22px; height: 22px; border-radius: 50%;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1;
+      position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,.7);
+      border: none; color: #fff; font-size: 15px; width: 22px; height: 22px;
+      border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
     }
-    .prev-badge {
-      position: absolute; bottom: 4px; left: 4px;
-      background: rgba(0,0,0,.65); color: #fff; font-size: 10px;
-      padding: 2px 6px; border-radius: 4px;
-    }
-    .prev-overlay {
-      position: absolute; inset: 0; background: rgba(0,0,0,.5);
-      display: flex; align-items: center; justify-content: center; font-size: 22px;
-    }
-
-    /* ── PROGRESS ── */
+    .prev-badge { position: absolute; bottom: 4px; left: 4px; background: rgba(0,0,0,.65); color: #fff; font-size: 10px; padding: 2px 6px; border-radius: 4px; }
+    .prev-overlay { position: absolute; inset: 0; background: rgba(0,0,0,.5); display: flex; align-items: center; justify-content: center; font-size: 22px; }
+    /* PROGRESS */
     .prog-wrap { margin-top: 16px; display: none; }
     .prog-wrap.on { display: block; }
     .prog-label { font-size: 12px; color: var(--muted); margin-bottom: 6px; display: flex; justify-content: space-between; }
     .prog-bg { height: 4px; background: rgba(255,255,255,.07); border-radius: 2px; overflow: hidden; }
     .prog-fill { height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold-lt)); border-radius: 2px; transition: width .3s; width: 0%; }
-
-    /* ── STATUS ── */
+    /* STATUS */
     .status { border-radius: 10px; padding: 12px 16px; font-size: 13px; line-height: 1.55; margin-top: 13px; display: none; }
-    .status.on   { display: block; }
-    .status.ok   { background: rgba(74,124,89,.13);  border: 1px solid rgba(74,124,89,.35);  color: #8ecfa0; }
-    .status.err  { background: rgba(155,58,58,.13);  border: 1px solid rgba(155,58,58,.35);  color: #e8a0a0; }
-    .status.info { background: rgba(184,150,90,.09); border: 1px solid rgba(184,150,90,.26); color: var(--gold-lt); }
-
-    /* ── SUBMIT ── */
+    .status.on  { display: block; }
+    .status.ok  { background: rgba(74,124,89,.13);  border: 1px solid rgba(74,124,89,.35);  color: #8ecfa0; }
+    .status.err { background: rgba(155,58,58,.13);  border: 1px solid rgba(155,58,58,.35);  color: #e8a0a0; }
+    .status.inf { background: rgba(184,150,90,.09); border: 1px solid rgba(184,150,90,.26); color: var(--gold-lt); }
+    /* SUBMIT */
     .submit {
-      width: 100%;
-      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-lt) 100%);
-      border: none; color: var(--dark);
-      font-family: 'Jost', sans-serif; font-weight: 400;
+      width: 100%; background: linear-gradient(135deg, var(--gold) 0%, var(--gold-lt) 100%);
+      border: none; color: var(--dark); font-family: 'Jost', sans-serif; font-weight: 400;
       font-size: 14px; letter-spacing: .18em; text-transform: uppercase;
-      padding: 18px 24px; border-radius: 10px; cursor: pointer;
-      margin-top: 18px; transition: all .25s;
-      box-shadow: 0 4px 24px rgba(184,150,90,.28);
+      padding: 18px 24px; border-radius: 10px; cursor: pointer; margin-top: 18px;
+      transition: all .25s; box-shadow: 0 4px 24px rgba(184,150,90,.28);
     }
     .submit:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(184,150,90,.44); }
     .submit:disabled { opacity: .35; cursor: not-allowed; transform: none; }
-
-    /* ── SUCCESS ── */
-    #success { display: none; text-align: center; padding: 48px 20px 64px; animation: fadeUp .6s ease; }
-    #success.on { display: block; }
+    /* SUCCESS */
+    #success { display: none; text-align: center; padding: 48px 20px 64px; }
+    #success.on { display: block; animation: fadeUp .6s ease; }
     .suc-icon  { font-size: 70px; display: block; margin-bottom: 22px; animation: pop .5s cubic-bezier(.34,1.56,.64,1); }
     .suc-title { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; color: var(--gold); margin-bottom: 10px; }
     .suc-sub   { font-size: 14px; color: var(--muted); line-height: 1.7; max-width: 280px; margin: 0 auto 30px; }
     .suc-more  {
       background: transparent; border: 1px solid rgba(184,150,90,.35); color: var(--gold-lt);
-      font-family: 'Jost', sans-serif; font-weight: 300; font-size: 12px;
-      letter-spacing: .16em; text-transform: uppercase;
-      padding: 13px 30px; border-radius: 8px; cursor: pointer; transition: all .2s;
+      font-family: 'Jost', sans-serif; font-weight: 300; font-size: 12px; letter-spacing: .16em;
+      text-transform: uppercase; padding: 13px 30px; border-radius: 8px; cursor: pointer; transition: all .2s;
     }
     .suc-more:hover { background: rgba(184,150,90,.08); border-color: var(--gold); }
-
-    /* ── FOOTER ── */
+    /* FOOTER */
     .footer { text-align: center; padding-top: 36px; font-size: 11px; color: rgba(122,106,84,.42); letter-spacing: .1em; }
     .footer b { color: rgba(184,150,90,.36); font-weight: 400; }
-
-    /* ── SPINNER ── */
+    /* SPINNER */
     .spin {
       display: inline-block; width: 15px; height: 15px;
       border: 2px solid rgba(26,21,15,.25); border-top-color: var(--dark);
-      border-radius: 50%; animation: rotate .7s linear infinite;
-      vertical-align: middle; margin-right: 7px;
+      border-radius: 50%; animation: rotate .7s linear infinite; vertical-align: middle; margin-right: 7px;
     }
-
-    /* ── FILE SIZE WARNING ── */
-    .size-warning {
-      font-size: 11.5px; color: rgba(184,150,90,.55);
-      text-align: center; margin-top: 10px; line-height: 1.5;
-    }
-
-    /* ── KEYFRAMES ── */
-    @keyframes rotate  { to { transform: rotate(360deg); } }
-    @keyframes fadeUp  { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
-    @keyframes pop     { 0%{transform:scale(0)} 80%{transform:scale(1.1)} 100%{transform:scale(1)} }
-
+    /* ANIMS */
+    @keyframes rotate { to { transform: rotate(360deg); } }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes pop    { 0%{transform:scale(0)} 80%{transform:scale(1.1)} 100%{transform:scale(1)} }
     .page > * { animation: fadeUp .5s ease both; }
     .page > *:nth-child(1){animation-delay:.05s}
     .page > *:nth-child(2){animation-delay:.11s}
@@ -232,59 +165,48 @@
 </head>
 <body>
 
-<!-- ═══ PANTALLA PRINCIPAL ════════════════════════════════ -->
+<!-- PANTALLA PRINCIPAL -->
 <div class="page" id="main">
 
   <div class="header">
     <div class="monogram">N <em>&</em> S</div>
     <div class="date-line">12 · 12 · 2026 &nbsp;·&nbsp; Valencia</div>
     <div class="ornament"><span>✦</span></div>
-    <div class="tagline" lang-es>Comparte tus fotos y vídeos</div>
-    <div class="tagline" lang-en>Share your photos &amp; videos</div>
+    <!-- El texto del tagline lo inyecta JS para evitar el parpadeo -->
+    <div class="tagline" id="tagline"></div>
   </div>
 
   <div class="lang-bar">
-    <button class="lang-btn active" onclick="setLang('es')">ES</button>
-    <button class="lang-btn"        onclick="setLang('en')">EN</button>
+    <button class="lang-btn" id="btn-es" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
   </div>
 
-  <!-- Instrucción sencilla -->
   <div class="card">
-    <div class="card-title" lang-es>📸 Comparte tus recuerdos</div>
-    <div class="card-title" lang-en>📸 Share your memories</div>
-    <div class="card-sub"   lang-es>Selecciona o captura tus fotos y vídeos. Se enviarán directamente al álbum de la boda en calidad original. Sin registros, sin apps.</div>
-    <div class="card-sub"   lang-en>Select or capture your photos and videos. They'll go straight to the wedding album in original quality. No account needed, no apps.</div>
+    <div class="card-title" id="t-card1-title"></div>
+    <div class="card-sub"   id="t-card1-sub"></div>
   </div>
 
-  <!-- Selección de archivos -->
   <div class="card">
-    <div class="card-title" lang-es>🖼️ Elige tus archivos</div>
-    <div class="card-title" lang-en>🖼️ Choose your files</div>
+    <div class="card-title" id="t-card2-title"></div>
 
     <div class="drop-zone" id="drop-zone">
       <input type="file" id="file-input" accept="image/*,video/*" multiple />
       <span class="dz-icon">📁</span>
-      <span class="dz-label" lang-es>Toca para seleccionar</span>
-      <span class="dz-label" lang-en>Tap to select</span>
-      <span class="dz-hint"  lang-es>Fotos y vídeos · calidad original</span>
-      <span class="dz-hint"  lang-en>Photos and videos · original quality</span>
+      <span class="dz-label" id="t-dz-label"></span>
+      <span class="dz-hint"  id="t-dz-hint"></span>
     </div>
 
     <div class="cam-row">
       <button class="cam-btn" onclick="openCam('photo')">
-        <span>📷</span>
-        <span lang-es>Hacer foto</span>
-        <span lang-en>Take photo</span>
+        <span>📷</span><span id="t-cam-photo"></span>
       </button>
       <button class="cam-btn" onclick="openCam('video')">
-        <span>🎬</span>
-        <span lang-es>Grabar vídeo</span>
-        <span lang-en>Record video</span>
+        <span>🎬</span><span id="t-cam-video"></span>
       </button>
     </div>
 
-    <input type="file" id="cam-ph" accept="image/*" capture="environment" style="display:none" />
-    <input type="file" id="cam-vi" accept="video/*" capture="environment" style="display:none" />
+    <input type="file" id="cam-ph" accept="image/*"  capture="environment" style="display:none" />
+    <input type="file" id="cam-vi" accept="video/*"  capture="environment" style="display:none" />
 
     <div id="count-wrap" style="display:none">
       <span class="file-count" id="count-lbl"></span>
@@ -292,16 +214,9 @@
 
     <div class="preview-grid" id="preview-grid"></div>
 
-    <p class="size-warning" lang-es id="size-hint" style="display:none">
-      ⚠️ Algunos archivos superan 90 MB. Los vídeos muy largos pueden tardar en subir con redes lentas.
-    </p>
-    <p class="size-warning" lang-en id="size-hint-en" style="display:none">
-      ⚠️ Some files exceed 90 MB. Long videos may take a while on slow connections.
-    </p>
-
     <div class="prog-wrap" id="prog-wrap">
       <div class="prog-label">
-        <span id="prog-txt">Subiendo...</span>
+        <span id="prog-txt"></span>
         <span id="prog-pct">0%</span>
       </div>
       <div class="prog-bg"><div class="prog-fill" id="prog-fill"></div></div>
@@ -310,237 +225,274 @@
     <div class="status" id="status"></div>
 
     <button class="submit" id="submit-btn" onclick="startUpload()" disabled>
-      <span lang-es>✦ Subir al álbum de la boda</span>
-      <span lang-en>✦ Upload to the wedding album</span>
+      <span id="t-submit-btn"></span>
     </button>
   </div>
 
-  <div class="footer">
-    <b>N &amp; S · 12.12.2026</b><br>
-    Hecho con amor · Made with love 💛
-  </div>
+  <div class="footer"><b>N &amp; S · 12.12.2026</b><br>Hecho con amor · Made with love 💛</div>
 </div>
 
-<!-- ═══ PANTALLA DE ÉXITO ══════════════════════════════════ -->
+<!-- PANTALLA ÉXITO -->
 <div id="success" class="page">
   <span class="suc-icon">🥂</span>
-  <div class="suc-title" lang-es>¡Gracias!</div>
-  <div class="suc-title" lang-en>Thank you!</div>
-  <p class="suc-sub" lang-es>Tus fotos y vídeos ya están en el álbum de la boda. Núria y Salva los verán muy pronto 💛</p>
-  <p class="suc-sub" lang-en>Your photos and videos are now in the wedding album. Núria and Salva will love them 💛</p>
-  <button class="suc-more" onclick="resetAll()">
-    <span lang-es>+ Subir más archivos</span>
-    <span lang-en>+ Upload more files</span>
-  </button>
-  <div class="footer" style="margin-top:36px">
-    <b>N &amp; S · 12.12.2026</b><br>
-    Hecho con amor · Made with love 💛
-  </div>
+  <div class="suc-title" id="t-suc-title"></div>
+  <p   class="suc-sub"   id="t-suc-sub"></p>
+  <button class="suc-more" onclick="resetAll()" id="t-suc-more"></button>
+  <div class="footer" style="margin-top:36px"><b>N &amp; S · 12.12.2026</b><br>Hecho con amor · Made with love 💛</div>
 </div>
 
 <script>
-// ══════════════════════════════════════════════════════════
-//  ⚙️  ÚNICA LÍNEA A CAMBIAR:
-//      Pega aquí la URL de tu Cloudflare Worker tras desplegarlo
-// ══════════════════════════════════════════════════════════
+// ─── CONFIG ───────────────────────────────────────────────
 const WORKER_URL = 'https://proud-poetry-a0c7.salherm1.workers.dev/upload';
-// Ejemplo real: 'https://boda-ns-uploader.salva.workers.dev/upload'
 
-// ══════════════════════════════════════════════════════════
-//  STATE
-// ══════════════════════════════════════════════════════════
-let files = [];
-let lang  = 'es';
+// ─── TRADUCCIONES ─────────────────────────────────────────
+const T = {
+  es: {
+    tagline:       'Comparte tus fotos y vídeos',
+    card1title:    '📸 Comparte tus recuerdos',
+    card1sub:      'Selecciona o captura tus fotos y vídeos. Se enviarán directamente al álbum de la boda en calidad original. Sin registros, sin apps.',
+    card2title:    '🖼️ Elige tus archivos',
+    dzLabel:       'Toca para seleccionar',
+    dzHint:        'Fotos y vídeos · calidad original',
+    camPhoto:      'Hacer foto',
+    camVideo:      'Grabar vídeo',
+    submitBtn:     '✦ Subir al álbum de la boda',
+    submitting:    'Subiendo...',
+    preparing:     '⏳ Preparando...',
+    uploading:     function(i, n, name) { return '☁️ Subiendo ' + i + ' de ' + n + ': ' + name; },
+    progress:      function(i, n) { return 'Subiendo ' + i + ' de ' + n + '...'; },
+    errPartial:    function(ok, errs) { return '⚠️ ' + ok + ' subido' + (ok !== 1 ? 's' : '') + '. Errores en: ' + errs.join(', '); },
+    errGeneral:    function(msg) { return '❌ Error: ' + msg; },
+    retry:         '↺ Reintentar',
+    files:         function(n) { return n + ' archivo' + (n > 1 ? 's' : '') + ' seleccionado' + (n > 1 ? 's' : ''); },
+    sucTitle:      '¡Gracias!',
+    sucSub:        'Tus fotos y vídeos ya están en el álbum de la boda. Núria y Salva los verán muy pronto 💛',
+    sucMore:       '+ Subir más archivos'
+  },
+  en: {
+    tagline:       'Share your photos & videos',
+    card1title:    '📸 Share your memories',
+    card1sub:      'Select or capture your photos and videos. They\'ll go straight to the wedding album in original quality. No account needed, no apps.',
+    card2title:    '🖼️ Choose your files',
+    dzLabel:       'Tap to select',
+    dzHint:        'Photos and videos · original quality',
+    camPhoto:      'Take photo',
+    camVideo:      'Record video',
+    submitBtn:     '✦ Upload to the wedding album',
+    submitting:    'Uploading...',
+    preparing:     '⏳ Preparing...',
+    uploading:     function(i, n, name) { return '☁️ Uploading ' + i + ' of ' + n + ': ' + name; },
+    progress:      function(i, n) { return 'Uploading ' + i + ' of ' + n + '...'; },
+    errPartial:    function(ok, errs) { return '⚠️ ' + ok + ' uploaded. Errors in: ' + errs.join(', '); },
+    errGeneral:    function(msg) { return '❌ Error: ' + msg; },
+    retry:         '↺ Retry',
+    files:         function(n) { return n + ' file' + (n > 1 ? 's' : '') + ' selected'; },
+    sucTitle:      'Thank you!',
+    sucSub:        'Your photos and videos are now in the wedding album. Núria and Salva will love them 💛',
+    sucMore:       '+ Upload more files'
+  }
+};
 
-// ══════════════════════════════════════════════════════════
-//  LANG
-// ══════════════════════════════════════════════════════════
+// ─── STATE ────────────────────────────────────────────────
+var files   = [];
+var lang    = 'es';
+
+// ─── LANG ─────────────────────────────────────────────────
 function setLang(l) {
   lang = l;
-  document.querySelectorAll('[lang-es]').forEach(el => el.style.display = l === 'es' ? '' : 'none');
-  document.querySelectorAll('[lang-en]').forEach(el => el.style.display = l === 'en' ? '' : 'none');
-  document.querySelectorAll('.lang-btn').forEach(b =>
-    b.classList.toggle('active', b.textContent.trim() === l.toUpperCase())
-  );
+  var t = T[l];
+  document.getElementById('tagline').textContent       = t.tagline;
+  document.getElementById('t-card1-title').textContent = t.card1title;
+  document.getElementById('t-card1-sub').textContent   = t.card1sub;
+  document.getElementById('t-card2-title').textContent = t.card2title;
+  document.getElementById('t-dz-label').textContent    = t.dzLabel;
+  document.getElementById('t-dz-hint').textContent     = t.dzHint;
+  document.getElementById('t-cam-photo').textContent   = t.camPhoto;
+  document.getElementById('t-cam-video').textContent   = t.camVideo;
+  document.getElementById('t-suc-title').textContent   = t.sucTitle;
+  document.getElementById('t-suc-sub').textContent     = t.sucSub;
+  document.getElementById('t-suc-more').textContent    = t.sucMore;
+  // Botón submit: no sobreescribir si está en medio de una subida
+  var btn = document.getElementById('submit-btn');
+  if (!btn.disabled || files.length === 0) {
+    document.getElementById('t-submit-btn').textContent = t.submitBtn;
+  }
   updateCount();
+  document.getElementById('btn-es').classList.toggle('active', l === 'es');
+  document.getElementById('btn-en').classList.toggle('active', l === 'en');
 }
-setLang('es');
 
-// ══════════════════════════════════════════════════════════
-//  FILE HANDLING
-// ══════════════════════════════════════════════════════════
-document.getElementById('file-input').addEventListener('change', function() { addFiles(Array.from(this.files)); this.value=''; });
-document.getElementById('cam-ph').addEventListener('change', function() { addFiles(Array.from(this.files)); this.value=''; });
-document.getElementById('cam-vi').addEventListener('change', function() { addFiles(Array.from(this.files)); this.value=''; });
+// Inicializar lang al cargar
+document.addEventListener('DOMContentLoaded', function() { setLang('es'); });
 
-function openCam(t) { document.getElementById(t==='photo'?'cam-ph':'cam-vi').click(); }
+// ─── FILE HANDLING ─────────────────────────────────────────
+document.getElementById('file-input').addEventListener('change', function() { addFiles(Array.from(this.files)); this.value = ''; });
+document.getElementById('cam-ph').addEventListener('change',    function() { addFiles(Array.from(this.files)); this.value = ''; });
+document.getElementById('cam-vi').addEventListener('change',    function() { addFiles(Array.from(this.files)); this.value = ''; });
+
+function openCam(t) { document.getElementById(t === 'photo' ? 'cam-ph' : 'cam-vi').click(); }
 
 function addFiles(newFiles) {
-  newFiles.forEach(f => {
-    if (!files.some(x => x.name===f.name && x.size===f.size)) files.push(f);
+  newFiles.forEach(function(f) {
+    if (!files.some(function(x) { return x.name === f.name && x.size === f.size; })) files.push(f);
   });
   renderPreviews();
   updateCount();
-  checkSizeWarning();
   document.getElementById('submit-btn').disabled = files.length === 0;
+  if (files.length > 0) document.getElementById('t-submit-btn').textContent = T[lang].submitBtn;
 }
 
 function removeFile(i) {
   files.splice(i, 1);
-  renderPreviews(); updateCount(); checkSizeWarning();
+  renderPreviews();
+  updateCount();
   document.getElementById('submit-btn').disabled = files.length === 0;
+  if (files.length === 0) document.getElementById('t-submit-btn').textContent = T[lang].submitBtn;
 }
 
 function renderPreviews() {
-  const grid = document.getElementById('preview-grid');
+  var grid = document.getElementById('preview-grid');
   grid.innerHTML = '';
-  files.forEach((f, i) => {
-    const item = document.createElement('div'); item.className = 'prev-item';
-    const url  = URL.createObjectURL(f);
+  files.forEach(function(f, i) {
+    var item = document.createElement('div'); item.className = 'prev-item';
+    var url  = URL.createObjectURL(f);
     if (f.type.startsWith('video/')) {
-      const v = document.createElement('video'); v.src=url; v.muted=true; v.preload='metadata'; item.appendChild(v);
-      const b = document.createElement('div'); b.className='prev-badge'; b.textContent='▶ video'; item.appendChild(b);
+      var v = document.createElement('video'); v.src = url; v.muted = true; v.preload = 'metadata'; item.appendChild(v);
+      var b = document.createElement('div'); b.className = 'prev-badge'; b.textContent = '▶ video'; item.appendChild(b);
     } else {
-      const img = document.createElement('img'); img.src=url; img.alt=f.name; item.appendChild(img);
+      var img = document.createElement('img'); img.src = url; img.alt = f.name; item.appendChild(img);
     }
-    const rm = document.createElement('button'); rm.className='prev-rm'; rm.textContent='×';
-    rm.onclick = e => { e.stopPropagation(); removeFile(i); };
+    var rm = document.createElement('button'); rm.className = 'prev-rm'; rm.textContent = '×';
+    rm.onclick = function(e) { e.stopPropagation(); removeFile(i); };
     item.appendChild(rm);
     grid.appendChild(item);
   });
 }
 
 function updateCount() {
-  const wrap = document.getElementById('count-wrap');
-  const lbl  = document.getElementById('count-lbl');
-  if (files.length === 0) { wrap.style.display='none'; return; }
+  var wrap = document.getElementById('count-wrap');
+  var lbl  = document.getElementById('count-lbl');
+  if (files.length === 0) { wrap.style.display = 'none'; return; }
   wrap.style.display = '';
-  const n = files.length;
-  lbl.textContent = lang==='es'
-    ? `${n} archivo${n>1?'s':''} seleccionado${n>1?'s':''}`
-    : `${n} file${n>1?'s':''} selected`;
+  lbl.textContent = T[lang].files(files.length);
 }
 
-function checkSizeWarning() {
-  const big = files.some(f => f.size > 90 * 1024 * 1024);
-  document.getElementById('size-hint').style.display    = big && lang==='es' ? '' : 'none';
-  document.getElementById('size-hint-en').style.display = big && lang==='en' ? '' : 'none';
-}
-
-// drag & drop
-const dz = document.getElementById('drop-zone');
-dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
-dz.addEventListener('dragleave', () => dz.classList.remove('over'));
-dz.addEventListener('drop', e => {
+// Drag & drop
+var dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover',  function(e) { e.preventDefault(); dz.classList.add('over'); });
+dz.addEventListener('dragleave', function()  { dz.classList.remove('over'); });
+dz.addEventListener('drop',      function(e) {
   e.preventDefault(); dz.classList.remove('over');
-  addFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/')||f.type.startsWith('video/')));
+  addFiles(Array.from(e.dataTransfer.files).filter(function(f) {
+    return f.type.startsWith('image/') || f.type.startsWith('video/');
+  }));
 });
 
-// ══════════════════════════════════════════════════════════
-//  UPLOAD
-// ══════════════════════════════════════════════════════════
-async function startUpload() {
+// ─── UPLOAD ───────────────────────────────────────────────
+function startUpload() {
   if (files.length === 0) return;
 
-  // Lock
-  const btn = document.getElementById('submit-btn');
+  var btn = document.getElementById('submit-btn');
   btn.disabled = true;
-  btn.innerHTML = `<span class="spin"></span>${lang==='es'?'Subiendo...':'Uploading...'}`;
+  document.getElementById('t-submit-btn').innerHTML = '<span class="spin"></span>' + T[lang].submitting;
 
   document.getElementById('prog-wrap').classList.add('on');
   setProgress(0, 0, files.length);
-  setStatus('info', lang==='es' ? '⏳ Preparando...' : '⏳ Preparing...');
+  setStatus('inf', T[lang].preparing);
 
-  let ok = 0, errs = [];
+  var ok   = 0;
+  var errs = [];
+  var i    = 0;
 
-  for (let i = 0; i < files.length; i++) {
-    const f = files[i];
-    setProgress(Math.round(i / files.length * 100), i, files.length);
-    setStatus('info', lang==='es'
-      ? `☁️ Subiendo ${i+1} de ${files.length}: ${f.name}`
-      : `☁️ Uploading ${i+1} of ${files.length}: ${f.name}`);
-
-    try {
-      await uploadOne(f);
-      ok++;
-      markPreview(i, true);
-    } catch(e) {
-      console.error(f.name, e);
-      errs.push(f.name);
-      markPreview(i, false);
+  function uploadNext() {
+    if (i >= files.length) {
+      setProgress(100, files.length, files.length);
+      if (errs.length === 0) {
+        setTimeout(function() {
+          document.getElementById('main').style.display = 'none';
+          var s = document.getElementById('success');
+          s.classList.add('on');
+          setLang(lang);
+        }, 700);
+      } else {
+        setStatus('err', T[lang].errPartial(ok, errs));
+        btn.disabled = false;
+        document.getElementById('t-submit-btn').textContent = T[lang].retry;
+      }
+      return;
     }
+
+    var f = files[i];
+    setProgress(Math.round(i / files.length * 100), i, files.length);
+    setStatus('inf', T[lang].uploading(i + 1, files.length, f.name));
+
+    uploadOne(f)
+      .then(function() {
+        ok++;
+        markPreview(i, true);
+        i++;
+        uploadNext();
+      })
+      .catch(function(err) {
+        console.error('Error subiendo ' + f.name + ':', err);
+        errs.push(f.name);
+        markPreview(i, false);
+        i++;
+        uploadNext();
+      });
   }
 
-  setProgress(100, files.length, files.length);
-
-  if (errs.length === 0) {
-    setTimeout(() => {
-      document.getElementById('main').style.display = 'none';
-      document.getElementById('success').classList.add('on');
-      setLang(lang);
-    }, 600);
-  } else {
-    setStatus('err', lang==='es'
-      ? `⚠️ ${ok} subido${ok!==1?'s':''}. Errores en: ${errs.join(', ')}`
-      : `⚠️ ${ok} uploaded. Errors in: ${errs.join(', ')}`);
-    btn.disabled = false;
-    btn.innerHTML = lang==='es'
-      ? '<span lang-es>↺ Reintentar</span>'
-      : '<span lang-en>↺ Retry</span>';
-    setLang(lang);
-  }
+  uploadNext();
 }
 
-async function uploadOne(file) {
-  const form = new FormData();
+function uploadOne(file) {
+  var form = new FormData();
   form.append('file', file, file.name);
-
-  const res = await fetch(WORKER_URL, { method: 'POST', body: form });
-  if (!res.ok) {
-    const data = await res.json().catch(() => ({}));
-    throw new Error(data.error || `HTTP ${res.status}`);
-  }
-  return res.json();
+  return fetch(WORKER_URL, { method: 'POST', body: form })
+    .then(function(res) {
+      if (!res.ok) {
+        return res.json().catch(function() { return {}; }).then(function(data) {
+          throw new Error(data.error || ('HTTP ' + res.status));
+        });
+      }
+      return res.json();
+    });
 }
 
-// ══════════════════════════════════════════════════════════
-//  UI HELPERS
-// ══════════════════════════════════════════════════════════
+// ─── UI HELPERS ───────────────────────────────────────────
 function setProgress(pct, done, total) {
   document.getElementById('prog-fill').style.width = pct + '%';
   document.getElementById('prog-pct').textContent  = pct + '%';
-  document.getElementById('prog-txt').textContent  = lang==='es'
-    ? `Subiendo ${done} de ${total}...`
-    : `Uploading ${done} of ${total}...`;
+  document.getElementById('prog-txt').textContent  = T[lang].progress(done, total);
 }
 
 function setStatus(type, msg) {
-  const el = document.getElementById('status');
-  el.className = `status on ${type==='ok'?'ok':type==='err'?'err':'info'}`;
+  var el = document.getElementById('status');
+  el.className = 'status on ' + type;
   el.textContent = msg;
 }
 
 function markPreview(i, ok) {
-  const items = document.querySelectorAll('.prev-item');
+  var items = document.querySelectorAll('.prev-item');
   if (!items[i]) return;
-  const ov = document.createElement('div'); ov.className='prev-overlay';
+  var ov = document.createElement('div'); ov.className = 'prev-overlay';
   ov.textContent = ok ? '✅' : '❌';
   items[i].appendChild(ov);
 }
 
 function resetAll() {
   files = [];
-  document.getElementById('preview-grid').innerHTML = '';
+  document.getElementById('preview-grid').innerHTML   = '';
   document.getElementById('count-wrap').style.display = 'none';
   document.getElementById('prog-wrap').classList.remove('on');
-  document.getElementById('status').className = 'status';
-  const btn = document.getElementById('submit-btn');
+  document.getElementById('status').className         = 'status';
+  var btn = document.getElementById('submit-btn');
   btn.disabled = true;
-  btn.innerHTML = '<span lang-es>✦ Subir al álbum de la boda</span><span lang-en>✦ Upload to wedding album</span>';
+  document.getElementById('t-submit-btn').textContent = T[lang].submitBtn;
   document.getElementById('success').classList.remove('on');
   document.getElementById('main').style.display = '';
   setLang(lang);
-  window.scrollTo({top:0,behavior:'smooth'});
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 </script>
 </body>

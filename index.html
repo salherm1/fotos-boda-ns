@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#1a150f" />
+  <title>Núria & Salva · Fotos / Photos</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ─── TOKENS ─────────────────────────────────────────── */
+    :root {
+      --cream:   #f5f0e8;
+      --warm:    #e8dcc8;
+      --gold:    #b8965a;
+      --gold-lt: #d4ad72;
+      --dark:    #1a150f;
+      --mid:     #3d2e1e;
+      --text:    #2a1f12;
+      --muted:   #7a6a54;
+      --green:   #4a7c59;
+      --red:     #9b3a3a;
+      --radius:  14px;
+      --shadow:  0 8px 40px rgba(26,21,15,.18);
+    }
+
+    /* ─── RESET ──────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+
+    body {
+      background: var(--dark);
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      min-height: 100dvh;
+      overflow-x: hidden;
+    }
+
+    /* ─── BACKGROUND TEXTURE ─────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(184,150,90,.12) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 80% at 80% 90%, rgba(184,150,90,.08) 0%, transparent 60%),
+        radial-gradient(ellipse 100% 100% at 50% 50%, #1a150f 0%, #0d0a06 100%);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── GRAIN ──────────────────────────────────────────── */
+    body::after {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      opacity: .4;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ─── LAYOUT ─────────────────────────────────────────── */
+    .wrapper {
+      position: relative;
+      z-index: 1;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* ─── HEADER ─────────────────────────────────────────── */
+    .header {
+      text-align: center;
+      padding: 52px 0 36px;
+    }
+
+    .monogram {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: clamp(52px, 18vw, 80px);
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      margin-bottom: 6px;
+      text-shadow: 0 2px 20px rgba(184,150,90,.3);
+    }
+
+    .monogram span { color: var(--cream); font-style: normal; font-weight: 200; margin: 0 8px; font-size: 0.55em; vertical-align: middle; }
+
+    .date-line {
+      font-family: 'Jost', sans-serif;
+      font-weight: 200;
+      font-size: 12px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .divider {
+      display: flex; align-items: center; gap: 14px;
+      margin: 0 auto 28px;
+      max-width: 200px;
+    }
+    .divider::before, .divider::after {
+      content: ''; flex: 1; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    }
+    .divider-icon { color: var(--gold); font-size: 14px; flex-shrink: 0; }
+
+    .tagline {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 16px;
+      color: var(--warm);
+      letter-spacing: 0.04em;
+    }
+
+    /* ─── LANG TOGGLE ────────────────────────────────────── */
+    .lang-bar {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 36px;
+    }
+    .lang-btn {
+      background: transparent;
+      border: 1px solid rgba(184,150,90,.3);
+      color: var(--muted);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      padding: 6px 16px;
+      border-radius: 20px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .lang-btn.active, .lang-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+      background: rgba(184,150,90,.08);
+    }
+
+    /* ─── CARD ───────────────────────────────────────────── */
+    .card {
+      background: rgba(255,255,255,.04);
+      border: 1px solid rgba(184,150,90,.15);
+      border-radius: var(--radius);
+      padding: 28px 24px;
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: 16px;
+    }
+
+    .card-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: var(--gold-lt);
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+    .card-sub {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      letter-spacing: 0.02em;
+    }
+    [lang-es], [lang-en] { display: none; }
+
+    /* ─── UPLOAD ZONE ────────────────────────────────────── */
+    .upload-zone {
+      border: 1.5px dashed rgba(184,150,90,.35);
+      border-radius: 12px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all .25s;
+      background: rgba(184,150,90,.04);
+      margin: 20px 0 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: var(--gold);
+      background: rgba(184,150,90,.09);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0;
+      cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 40px; margin-bottom: 10px; display: block; }
+    .upload-label {
+      font-family: 'Cormorant Garamond', serif;
+      font-style: italic;
+      font-size: 17px;
+      color: var(--warm);
+      display: block;
+      margin-bottom: 6px;
+    }
+    .upload-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── CAMERA BUTTONS ─────────────────────────────────── */
+    .camera-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .cam-btn {
+      background: rgba(184,150,90,.1);
+      border: 1px solid rgba(184,150,90,.25);
+      color: var(--warm);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      letter-spacing: 0.05em;
+      padding: 14px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all .2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .cam-btn:hover { background: rgba(184,150,90,.2); border-color: var(--gold); }
+    .cam-btn .icon { font-size: 20px; }
+
+    /* ─── FILE PREVIEW ───────────────────────────────────── */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .preview-item {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 8px;
+      overflow: hidden;
+      background: rgba(255,255,255,.06);
+    }
+    .preview-item img, .preview-item video {
+      width: 100%; height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .preview-item .remove-btn {
+      position: absolute; top: 4px; right: 4px;
+      background: rgba(0,0,0,.7);
+      border: none; color: #fff;
+      font-size: 14px; line-height: 1;
+      width: 22px; height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .preview-item .type-badge {
+      position: absolute; bottom: 4px; left: 4px;
+      background: rgba(0,0,0,.65);
+      color: #fff;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      letter-spacing: 0.05em;
+    }
+    .preview-item .status-overlay {
+      position: absolute; inset: 0;
+      background: rgba(0,0,0,.55);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+
+    /* ─── PROGRESS BAR ───────────────────────────────────── */
+    .progress-wrap {
+      margin-top: 16px;
+      display: none;
+    }
+    .progress-wrap.visible { display: block; }
+    .progress-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .progress-bar-bg {
+      height: 4px;
+      background: rgba(255,255,255,.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--gold), var(--gold-lt));
+      border-radius: 2px;
+      transition: width .3s ease;
+      width: 0%;
+    }
+
+    /* ─── SUBMIT BUTTON ──────────────────────────────────── */
+    .submit-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold) 0%, var(--gold-lt) 100%);
+      border: none;
+      color: var(--dark);
+      font-family: 'Jost', sans-serif;
+      font-weight: 400;
+      font-size: 14px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 18px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 20px;
+      transition: all .25s;
+      box-shadow: 0 4px 24px rgba(184,150,90,.3);
+    }
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 32px rgba(184,150,90,.45);
+    }
+    .submit-btn:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    /* ─── CONNECT BUTTON ─────────────────────────────────── */
+    .connect-btn {
+      width: 100%;
+      background: transparent;
+      border: 1.5px solid var(--gold);
+      color: var(--gold);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 13px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 16px 24px;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: all .25s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .connect-btn:hover {
+      background: rgba(184,150,90,.1);
+      box-shadow: 0 4px 20px rgba(184,150,90,.2);
+    }
+    .connect-btn .google-logo {
+      width: 18px; height: 18px; flex-shrink: 0;
+    }
+
+    /* ─── STATUS MESSAGES ────────────────────────────────── */
+    .status-box {
+      border-radius: 10px;
+      padding: 14px 18px;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-top: 14px;
+      display: none;
+      letter-spacing: 0.02em;
+    }
+    .status-box.visible { display: block; }
+    .status-box.success {
+      background: rgba(74,124,89,.15);
+      border: 1px solid rgba(74,124,89,.4);
+      color: #8ecfa0;
+    }
+    .status-box.error {
+      background: rgba(155,58,58,.15);
+      border: 1px solid rgba(155,58,58,.4);
+      color: #e8a0a0;
+    }
+    .status-box.info {
+      background: rgba(184,150,90,.1);
+      border: 1px solid rgba(184,150,90,.3);
+      color: var(--gold-lt);
+    }
+
+    /* ─── CONNECTED BADGE ────────────────────────────────── */
+    .connected-badge {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 16px;
+      background: rgba(74,124,89,.12);
+      border: 1px solid rgba(74,124,89,.3);
+      border-radius: 8px;
+      font-size: 12px;
+      color: #8ecfa0;
+      letter-spacing: 0.05em;
+      margin-top: 12px;
+    }
+    .connected-badge.visible { display: flex; }
+    .connected-dot { width: 7px; height: 7px; border-radius: 50%; background: #4a7c59; flex-shrink: 0; }
+
+    /* ─── FILE COUNT BADGE ───────────────────────────────── */
+    .file-count {
+      display: inline-block;
+      background: rgba(184,150,90,.15);
+      border: 1px solid rgba(184,150,90,.25);
+      color: var(--gold-lt);
+      font-size: 11.5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      margin-top: 12px;
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── SUCCESS SCREEN ─────────────────────────────────── */
+    #success-screen {
+      display: none;
+      text-align: center;
+      padding: 40px 20px 60px;
+      animation: fadeIn .6s ease;
+    }
+    #success-screen.visible { display: block; }
+    .success-icon {
+      font-size: 64px;
+      display: block;
+      margin-bottom: 20px;
+      animation: pop .5s cubic-bezier(.34,1.56,.64,1);
+    }
+    .success-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 32px;
+      font-weight: 300;
+      color: var(--gold);
+      margin-bottom: 10px;
+    }
+    .success-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 280px;
+      margin: 0 auto 28px;
+    }
+    .upload-more-btn {
+      background: transparent;
+      border: 1px solid rgba(184,150,90,.4);
+      color: var(--gold-lt);
+      font-family: 'Jost', sans-serif;
+      font-weight: 300;
+      font-size: 12px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      padding: 13px 28px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all .2s;
+    }
+    .upload-more-btn:hover { background: rgba(184,150,90,.08); border-color: var(--gold); }
+
+    /* ─── FOOTER ─────────────────────────────────────────── */
+    .footer {
+      text-align: center;
+      padding-top: 40px;
+      font-size: 11px;
+      color: rgba(122,106,84,.5);
+      letter-spacing: 0.1em;
+    }
+    .footer strong { color: rgba(184,150,90,.4); font-weight: 400; }
+
+    /* ─── SPINNER ────────────────────────────────────────── */
+    .spinner {
+      display: inline-block;
+      width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,.2);
+      border-top-color: var(--dark);
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    /* ─── ANIMATIONS ─────────────────────────────────────── */
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+    @keyframes pop { 0% { transform: scale(0); } 80% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+    .wrapper > * { animation: fadeIn .5s ease both; }
+    .wrapper > *:nth-child(1) { animation-delay: .05s; }
+    .wrapper > *:nth-child(2) { animation-delay: .12s; }
+    .wrapper > *:nth-child(3) { animation-delay: .18s; }
+    .wrapper > *:nth-child(4) { animation-delay: .24s; }
+    .wrapper > *:nth-child(5) { animation-delay: .30s; }
+
+    /* ─── SETUP MODAL ────────────────────────────────────── */
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(10,8,5,.92);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-bg.visible { display: flex; }
+    .modal {
+      background: #1e1610;
+      border: 1px solid rgba(184,150,90,.25);
+      border-radius: 16px;
+      padding: 28px 24px;
+      max-width: 440px;
+      width: 100%;
+      max-height: 80dvh;
+      overflow-y: auto;
+    }
+    .modal h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      color: var(--gold);
+      margin-bottom: 16px;
+    }
+    .modal p {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.65;
+      margin-bottom: 12px;
+    }
+    .modal code {
+      display: block;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(184,150,90,.2);
+      border-radius: 6px;
+      padding: 10px 14px;
+      font-size: 12px;
+      color: var(--gold-lt);
+      font-family: monospace;
+      word-break: break-all;
+      margin-bottom: 12px;
+    }
+    .modal-input {
+      width: 100%;
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(184,150,90,.25);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--cream);
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+    .modal-input:focus { border-color: var(--gold); }
+    .modal-input::placeholder { color: var(--muted); }
+    .modal-save-btn {
+      width: 100%;
+      background: linear-gradient(135deg, var(--gold), var(--gold-lt));
+      border: none;
+      color: var(--dark);
+      font-family: 'Jost', sans-serif;
+      font-weight: 400;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .modal-close-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid rgba(184,150,90,.2);
+      color: var(--muted);
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .step-num {
+      display: inline-block;
+      width: 22px; height: 22px;
+      background: rgba(184,150,90,.2);
+      border-radius: 50%;
+      text-align: center;
+      line-height: 22px;
+      font-size: 11px;
+      color: var(--gold);
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+    .step-row { display: flex; align-items: flex-start; margin-bottom: 14px; }
+    .step-row p { margin-bottom: 0; }
+
+    /* ─── CONFIG HINT ────────────────────────────────────── */
+    .config-hint {
+      font-size: 11.5px;
+      color: rgba(122,106,84,.6);
+      text-align: center;
+      margin-top: 10px;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .config-hint:hover { color: var(--muted); }
+
+  </style>
+</head>
+<body>
+
+<!-- ─── SETUP MODAL ──────────────────────────────────────────── -->
+<div class="modal-bg" id="setup-modal">
+  <div class="modal">
+    <h3>⚙️ Configuración inicial</h3>
+    <p>Para activar la subida a Google Drive necesitas crear un proyecto en Google Cloud. Solo tienes que hacerlo <strong>una vez</strong>.</p>
+
+    <div class="step-row">
+      <span class="step-num">1</span>
+      <p>Ve a <strong><a href="https://console.cloud.google.com/" target="_blank" style="color:var(--gold-lt)">console.cloud.google.com</a></strong> → Crea un nuevo proyecto (ej: <em>boda-ns-fotos</em>).</p>
+    </div>
+    <div class="step-row">
+      <span class="step-num">2</span>
+      <p>Ve a <em>APIs y servicios → Biblioteca</em> → Busca <strong>"Google Drive API"</strong> y actívala.</p>
+    </div>
+    <div class="step-row">
+      <span class="step-num">3</span>
+      <p>Ve a <em>APIs y servicios → Credenciales → Crear credenciales → ID de cliente OAuth 2.0</em>. Tipo: <strong>Aplicación web</strong>. En "Orígenes autorizados" añade la URL donde alojes este archivo (o <code>http://localhost</code> para pruebas locales).</p>
+    </div>
+    <div class="step-row">
+      <span class="step-num">4</span>
+      <p>Copia el <strong>Client ID</strong> que aparece y pégalo aquí abajo.</p>
+    </div>
+    <div class="step-row">
+      <span class="step-num">5</span>
+      <p>En <em>Pantalla de consentimiento OAuth</em> añade tu correo como <strong>usuario de prueba</strong>. Alcance: <code>drive.file</code>.</p>
+    </div>
+
+    <input class="modal-input" id="client-id-input" type="text" placeholder="Tu Google Client ID (xxxx.apps.googleusercontent.com)" autocomplete="off" />
+    <input class="modal-input" id="folder-id-input" type="text" placeholder="ID de carpeta Drive (opcional — se crea automáticamente)" autocomplete="off" />
+    <p style="font-size:11.5px; color:rgba(122,106,84,.5)">El ID de carpeta es la parte final de la URL de Google Drive: drive.google.com/drive/folders/<strong>ESTE_ES_EL_ID</strong></p>
+
+    <button class="modal-save-btn" onclick="saveConfig()">Guardar y continuar</button>
+    <button class="modal-close-btn" onclick="closeSetupModal()">Cerrar (configurar más tarde)</button>
+  </div>
+</div>
+
+<!-- ─── MAIN ─────────────────────────────────────────────────── -->
+<div class="wrapper" id="main-screen">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="monogram">N <span>&</span> S</div>
+    <div class="date-line">12 · 12 · 2026 &nbsp;·&nbsp; Valencia</div>
+    <div class="divider"><span class="divider-icon">✦</span></div>
+    <div class="tagline" lang-es>Comparte tus fotos y vídeos</div>
+    <div class="tagline" lang-en>Share your photos and videos</div>
+  </div>
+
+  <!-- Lang -->
+  <div class="lang-bar">
+    <button class="lang-btn active" onclick="setLang('es')">ES</button>
+    <button class="lang-btn" onclick="setLang('en')">EN</button>
+  </div>
+
+  <!-- Card: Google auth -->
+  <div class="card" id="auth-card">
+    <div class="card-title" lang-es>📸 Subir recuerdos</div>
+    <div class="card-title" lang-en>📸 Upload memories</div>
+    <div class="card-sub" lang-es>Conecta con Google Drive para que tus fotos y vídeos lleguen directamente al álbum de la boda. Sin registro, sin apps.</div>
+    <div class="card-sub" lang-en>Connect with Google Drive so your photos and videos go straight to the wedding album. No sign-up, no apps needed.</div>
+
+    <button class="connect-btn" id="auth-btn" onclick="handleAuth()">
+      <svg class="google-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+      </svg>
+      <span lang-es>Continuar con Google</span>
+      <span lang-en>Continue with Google</span>
+    </button>
+
+    <div class="connected-badge" id="connected-badge">
+      <span class="connected-dot"></span>
+      <span id="connected-email">Conectado a Google Drive</span>
+    </div>
+
+    <div class="status-box info" id="auth-info">
+      <span lang-es>⚙️ Cliente OAuth no configurado. <span style="text-decoration:underline;cursor:pointer" onclick="openSetupModal()">Haz clic aquí para configurarlo.</span></span>
+      <span lang-en>⚙️ OAuth client not set up. <span style="text-decoration:underline;cursor:pointer" onclick="openSetupModal()">Click here to configure it.</span></span>
+    </div>
+  </div>
+
+  <!-- Card: Upload -->
+  <div class="card" id="upload-card">
+    <div class="card-title" lang-es>🖼️ Elige tus archivos</div>
+    <div class="card-title" lang-en>🖼️ Choose your files</div>
+    <div class="card-sub" lang-es>Fotos y vídeos en calidad original · Sin límite de archivos por subida</div>
+    <div class="card-sub" lang-en>Photos and videos in original quality · No file limit per upload</div>
+
+    <div class="upload-zone" id="drop-zone">
+      <input type="file" id="file-input" accept="image/*,video/*" multiple />
+      <span class="upload-icon">📁</span>
+      <span class="upload-label" lang-es>Toca para seleccionar</span>
+      <span class="upload-label" lang-en>Tap to select</span>
+      <span class="upload-hint" lang-es>Imágenes y vídeos</span>
+      <span class="upload-hint" lang-en>Images and videos</span>
+    </div>
+
+    <!-- Camera direct capture -->
+    <div class="camera-row">
+      <button class="cam-btn" onclick="openCamera('photo')">
+        <span class="icon">📷</span>
+        <span lang-es>Hacer foto</span>
+        <span lang-en>Take photo</span>
+      </button>
+      <button class="cam-btn" onclick="openCamera('video')">
+        <span class="icon">🎬</span>
+        <span lang-es>Grabar vídeo</span>
+        <span lang-en>Record video</span>
+      </button>
+    </div>
+    <input type="file" id="camera-photo-input" accept="image/*" capture="environment" style="display:none" />
+    <input type="file" id="camera-video-input" accept="video/*" capture="environment" style="display:none" />
+
+    <!-- Selected files count -->
+    <div id="file-count-badge" style="display:none">
+      <span class="file-count" id="file-count-label"></span>
+    </div>
+
+    <!-- Preview grid -->
+    <div class="preview-grid" id="preview-grid"></div>
+
+    <!-- Progress -->
+    <div class="progress-wrap" id="progress-wrap">
+      <div class="progress-label">
+        <span id="progress-text" lang-es>Subiendo...</span>
+        <span id="progress-pct">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill"></div>
+      </div>
+    </div>
+
+    <!-- Status -->
+    <div class="status-box" id="upload-status"></div>
+
+    <!-- Submit -->
+    <button class="submit-btn" id="submit-btn" onclick="startUpload()" disabled>
+      <span lang-es>✦ Subir a la boda</span>
+      <span lang-en>✦ Upload to the wedding</span>
+    </button>
+
+    <p class="config-hint" onclick="openSetupModal()">⚙ Configuración de Google Drive</p>
+  </div>
+
+  <div class="footer">
+    <strong>N & S · 12.12.2026</strong><br>
+    Hecho con amor · Made with love 💛
+  </div>
+</div>
+
+<!-- Success screen -->
+<div id="success-screen" class="wrapper">
+  <span class="success-icon">🥂</span>
+  <div class="success-title" lang-es>¡Gracias!</div>
+  <div class="success-title" lang-en>Thank you!</div>
+  <p class="success-sub" lang-es>Tus fotos y vídeos han llegado al álbum de la boda. Núria y Salva las verán muy pronto 💛</p>
+  <p class="success-sub" lang-en>Your photos and videos have been added to the wedding album. Núria and Salva will see them very soon 💛</p>
+  <button class="upload-more-btn" onclick="resetUpload()">
+    <span lang-es>Subir más archivos</span>
+    <span lang-en>Upload more files</span>
+  </button>
+  <div class="footer" style="margin-top:36px">
+    <strong>N & S · 12.12.2026</strong><br>
+    Hecho con amor · Made with love 💛
+  </div>
+</div>
+
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+//  CONFIG — se puede editar directamente o via modal
+// ═══════════════════════════════════════════════════════════
+const WEDDING_CONFIG = {
+  clientId:   localStorage.getItem('gd_client_id')  || '',
+  folderId:   localStorage.getItem('gd_folder_id')  || '',
+  folderName: 'Boda Núria & Salva 12-12-2026'
+};
+
+// ═══════════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════════
+let accessToken   = null;
+let selectedFiles = [];
+let currentLang   = 'es';
+let weddingFolderId = WEDDING_CONFIG.folderId;
+
+// ═══════════════════════════════════════════════════════════
+//  LANG
+// ═══════════════════════════════════════════════════════════
+function setLang(lang) {
+  currentLang = lang;
+  document.querySelectorAll('[lang-es]').forEach(el => el.style.display = lang === 'es' ? '' : 'none');
+  document.querySelectorAll('[lang-en]').forEach(el => el.style.display = lang === 'en' ? '' : 'none');
+  document.querySelectorAll('.lang-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.textContent.trim() === lang.toUpperCase());
+  });
+}
+setLang('es');
+
+// ═══════════════════════════════════════════════════════════
+//  CONFIG MODAL
+// ═══════════════════════════════════════════════════════════
+function openSetupModal() {
+  document.getElementById('client-id-input').value = WEDDING_CONFIG.clientId;
+  document.getElementById('folder-id-input').value = WEDDING_CONFIG.folderId;
+  document.getElementById('setup-modal').classList.add('visible');
+}
+function closeSetupModal() {
+  document.getElementById('setup-modal').classList.remove('visible');
+}
+function saveConfig() {
+  const cid = document.getElementById('client-id-input').value.trim();
+  const fid = document.getElementById('folder-id-input').value.trim();
+  if (!cid) { alert('Por favor introduce tu Client ID de Google'); return; }
+  localStorage.setItem('gd_client_id', cid);
+  localStorage.setItem('gd_folder_id', fid);
+  WEDDING_CONFIG.clientId = cid;
+  WEDDING_CONFIG.folderId = fid;
+  weddingFolderId = fid;
+  closeSetupModal();
+  checkConfig();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  CHECK CONFIG ON LOAD
+// ═══════════════════════════════════════════════════════════
+function checkConfig() {
+  const infoBox = document.getElementById('auth-info');
+  if (!WEDDING_CONFIG.clientId) {
+    infoBox.classList.add('visible');
+    document.getElementById('auth-btn').disabled = true;
+    document.getElementById('auth-btn').style.opacity = '0.4';
+    document.getElementById('auth-btn').style.cursor = 'not-allowed';
+  } else {
+    infoBox.classList.remove('visible');
+    document.getElementById('auth-btn').disabled = false;
+    document.getElementById('auth-btn').style.opacity = '';
+    document.getElementById('auth-btn').style.cursor = '';
+  }
+}
+checkConfig();
+
+// ═══════════════════════════════════════════════════════════
+//  GOOGLE OAUTH  (usando tokenClient de GIS)
+// ═══════════════════════════════════════════════════════════
+let tokenClient;
+
+function initTokenClient() {
+  if (!WEDDING_CONFIG.clientId || typeof google === 'undefined') return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: WEDDING_CONFIG.clientId,
+    scope: 'https://www.googleapis.com/auth/drive.file',
+    callback: (response) => {
+      if (response.error) {
+        showStatus('upload-status', 'error',
+          currentLang === 'es'
+            ? '❌ Error al conectar con Google: ' + response.error
+            : '❌ Google connection error: ' + response.error);
+        return;
+      }
+      accessToken = response.access_token;
+      onAuthSuccess();
+    }
+  });
+}
+
+window.addEventListener('load', () => {
+  // Esperar a que cargue el script de Google
+  const wait = setInterval(() => {
+    if (typeof google !== 'undefined') {
+      clearInterval(wait);
+      initTokenClient();
+    }
+  }, 200);
+});
+
+function handleAuth() {
+  if (!WEDDING_CONFIG.clientId) { openSetupModal(); return; }
+  if (accessToken) { onAuthSuccess(); return; }
+  if (!tokenClient) { initTokenClient(); }
+  if (tokenClient) tokenClient.requestAccessToken({ prompt: 'consent' });
+}
+
+function onAuthSuccess() {
+  document.getElementById('connected-badge').classList.add('visible');
+  document.getElementById('auth-btn').style.display = 'none';
+  updateSubmitBtn();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  FILE SELECTION
+// ═══════════════════════════════════════════════════════════
+document.getElementById('file-input').addEventListener('change', function() {
+  addFiles(Array.from(this.files));
+  this.value = '';
+});
+document.getElementById('camera-photo-input').addEventListener('change', function() {
+  addFiles(Array.from(this.files));
+  this.value = '';
+});
+document.getElementById('camera-video-input').addEventListener('change', function() {
+  addFiles(Array.from(this.files));
+  this.value = '';
+});
+
+function openCamera(type) {
+  if (type === 'photo') document.getElementById('camera-photo-input').click();
+  else document.getElementById('camera-video-input').click();
+}
+
+function addFiles(newFiles) {
+  newFiles.forEach(f => {
+    if (!selectedFiles.find(sf => sf.name === f.name && sf.size === f.size)) {
+      selectedFiles.push(f);
+    }
+  });
+  renderPreviews();
+  updateFileCount();
+  updateSubmitBtn();
+}
+
+function removeFile(idx) {
+  selectedFiles.splice(idx, 1);
+  renderPreviews();
+  updateFileCount();
+  updateSubmitBtn();
+}
+
+function renderPreviews() {
+  const grid = document.getElementById('preview-grid');
+  grid.innerHTML = '';
+  selectedFiles.forEach((f, i) => {
+    const item = document.createElement('div');
+    item.className = 'preview-item';
+
+    const isVideo = f.type.startsWith('video/');
+    const url = URL.createObjectURL(f);
+
+    if (isVideo) {
+      const vid = document.createElement('video');
+      vid.src = url; vid.muted = true; vid.preload = 'metadata';
+      item.appendChild(vid);
+      const badge = document.createElement('div');
+      badge.className = 'type-badge'; badge.textContent = '▶ video';
+      item.appendChild(badge);
+    } else {
+      const img = document.createElement('img');
+      img.src = url; img.alt = f.name;
+      item.appendChild(img);
+    }
+
+    const rm = document.createElement('button');
+    rm.className = 'remove-btn'; rm.textContent = '×';
+    rm.onclick = (e) => { e.stopPropagation(); removeFile(i); };
+    item.appendChild(rm);
+    grid.appendChild(item);
+  });
+}
+
+function updateFileCount() {
+  const badge = document.getElementById('file-count-badge');
+  const label = document.getElementById('file-count-label');
+  if (selectedFiles.length === 0) { badge.style.display = 'none'; return; }
+  badge.style.display = '';
+  label.textContent = currentLang === 'es'
+    ? `${selectedFiles.length} archivo${selectedFiles.length > 1 ? 's' : ''} seleccionado${selectedFiles.length > 1 ? 's' : ''}`
+    : `${selectedFiles.length} file${selectedFiles.length > 1 ? 's' : ''} selected`;
+}
+
+function updateSubmitBtn() {
+  const btn = document.getElementById('submit-btn');
+  btn.disabled = !(selectedFiles.length > 0 && accessToken);
+}
+
+// ─── DRAG & DROP ──────────────────────────────────────────
+const dropZone = document.getElementById('drop-zone');
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag-over'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault();
+  dropZone.classList.remove('drag-over');
+  addFiles(Array.from(e.dataTransfer.files).filter(f => f.type.startsWith('image/') || f.type.startsWith('video/')));
+});
+
+// ═══════════════════════════════════════════════════════════
+//  GOOGLE DRIVE UPLOAD
+// ═══════════════════════════════════════════════════════════
+async function startUpload() {
+  if (!accessToken || selectedFiles.length === 0) return;
+
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').innerHTML =
+    '<span class="spinner"></span>' + (currentLang === 'es' ? 'Subiendo...' : 'Uploading...');
+
+  const progressWrap = document.getElementById('progress-wrap');
+  progressWrap.classList.add('visible');
+  showStatus('upload-status', 'info',
+    currentLang === 'es' ? '⏳ Preparando subida...' : '⏳ Preparing upload...');
+
+  try {
+    // 1. Ensure folder exists
+    if (!weddingFolderId) {
+      weddingFolderId = await createOrFindFolder(WEDDING_CONFIG.folderName);
+      localStorage.setItem('gd_folder_id', weddingFolderId);
+    }
+
+    // 2. Upload files one by one
+    let uploaded = 0;
+    const errors = [];
+
+    for (let i = 0; i < selectedFiles.length; i++) {
+      const file = selectedFiles[i];
+      const pct = Math.round((i / selectedFiles.length) * 100);
+      setProgress(pct, i + 1, selectedFiles.length);
+
+      try {
+        await uploadFileToDrive(file, weddingFolderId);
+        uploaded++;
+        markPreviewStatus(i, 'success');
+      } catch (err) {
+        errors.push(file.name);
+        markPreviewStatus(i, 'error');
+      }
+    }
+
+    setProgress(100, selectedFiles.length, selectedFiles.length);
+
+    if (errors.length === 0) {
+      // All good → show success screen
+      setTimeout(() => {
+        document.getElementById('main-screen').style.display = 'none';
+        document.getElementById('success-screen').classList.add('visible');
+        setLang(currentLang);
+      }, 600);
+    } else {
+      showStatus('upload-status', 'error',
+        currentLang === 'es'
+          ? `⚠️ ${uploaded} subido${uploaded !== 1 ? 's' : ''} correctamente. Errores en: ${errors.join(', ')}`
+          : `⚠️ ${uploaded} uploaded successfully. Errors in: ${errors.join(', ')}`);
+      document.getElementById('submit-btn').disabled = false;
+      document.getElementById('submit-btn').innerHTML =
+        '<span lang-es>✦ Reintentar</span><span lang-en>✦ Retry</span>';
+      setLang(currentLang);
+    }
+
+  } catch (err) {
+    showStatus('upload-status', 'error',
+      currentLang === 'es'
+        ? '❌ Error: ' + err.message
+        : '❌ Error: ' + err.message);
+    document.getElementById('submit-btn').disabled = false;
+    document.getElementById('submit-btn').innerHTML =
+      '<span lang-es>✦ Subir a la boda</span><span lang-en>✦ Upload to the wedding</span>';
+    setLang(currentLang);
+  }
+}
+
+async function createOrFindFolder(name) {
+  // Search for existing
+  const q = encodeURIComponent(`name='${name}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const searchRes = await gFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+  if (searchRes.files && searchRes.files.length > 0) return searchRes.files[0].id;
+
+  // Create
+  const createRes = await gFetch('https://www.googleapis.com/drive/v3/files', {
+    method: 'POST',
+    body: JSON.stringify({
+      name,
+      mimeType: 'application/vnd.google-apps.folder'
+    })
+  });
+  return createRes.id;
+}
+
+async function uploadFileToDrive(file, folderId) {
+  // Multipart upload
+  const metadata = {
+    name: `${Date.now()}_${file.name}`,
+    parents: [folderId]
+  };
+
+  const boundary = 'boda_upload_' + Date.now();
+  const metaPart = JSON.stringify(metadata);
+
+  // Read file as ArrayBuffer
+  const arrayBuffer = await readFileAsArrayBuffer(file);
+
+  // Build multipart body
+  const encoder = new TextEncoder();
+  const metaHeader = encoder.encode(
+    `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${metaPart}\r\n--${boundary}\r\nContent-Type: ${file.type || 'application/octet-stream'}\r\n\r\n`
+  );
+  const closing = encoder.encode(`\r\n--${boundary}--`);
+
+  const body = new Uint8Array(metaHeader.byteLength + arrayBuffer.byteLength + closing.byteLength);
+  body.set(metaHeader, 0);
+  body.set(new Uint8Array(arrayBuffer), metaHeader.byteLength);
+  body.set(closing, metaHeader.byteLength + arrayBuffer.byteLength);
+
+  const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {
+    method: 'POST',
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': `multipart/related; boundary=${boundary}`,
+    },
+    body
+  });
+
+  if (!res.ok) {
+    const errData = await res.json().catch(() => ({}));
+    throw new Error(errData.error?.message || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+function readFileAsArrayBuffer(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(new Error('Error al leer el archivo'));
+    reader.readAsArrayBuffer(file);
+  });
+}
+
+async function gFetch(url, options = {}) {
+  const res = await fetch(url, {
+    ...options,
+    headers: {
+      'Authorization': `Bearer ${accessToken}`,
+      'Content-Type': 'application/json',
+      ...(options.headers || {})
+    }
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.error?.message || `HTTP ${res.status}`);
+  }
+  return res.json();
+}
+
+// ═══════════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════════
+function showStatus(id, type, msg) {
+  const box = document.getElementById(id);
+  box.className = `status-box ${type} visible`;
+  box.textContent = msg;
+}
+
+function setProgress(pct, done, total) {
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-pct').textContent = pct + '%';
+  document.getElementById('progress-text').textContent =
+    currentLang === 'es'
+      ? `Subiendo ${done} de ${total}...`
+      : `Uploading ${done} of ${total}...`;
+}
+
+function markPreviewStatus(idx, status) {
+  const items = document.querySelectorAll('.preview-item');
+  if (!items[idx]) return;
+  let overlay = items[idx].querySelector('.status-overlay');
+  if (!overlay) {
+    overlay = document.createElement('div');
+    overlay.className = 'status-overlay';
+    items[idx].appendChild(overlay);
+  }
+  overlay.textContent = status === 'success' ? '✅' : '❌';
+}
+
+function resetUpload() {
+  selectedFiles = [];
+  document.getElementById('preview-grid').innerHTML = '';
+  document.getElementById('file-count-badge').style.display = 'none';
+  document.getElementById('progress-wrap').classList.remove('visible');
+  document.getElementById('upload-status').className = 'status-box';
+  document.getElementById('submit-btn').disabled = true;
+  document.getElementById('submit-btn').innerHTML =
+    '<span lang-es>✦ Subir a la boda</span><span lang-en>✦ Upload to the wedding</span>';
+  document.getElementById('success-screen').classList.remove('visible');
+  document.getElementById('main-screen').style.display = '';
+  setLang(currentLang);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>

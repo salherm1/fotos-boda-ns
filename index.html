@@ -266,6 +266,19 @@ body::before {
 .drop-zone-text { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
 .drop-zone-text strong { color: var(--forest); font-weight: 500; }
 
+/* ── Nota privacidad menores ── */
+.privacy-note {
+  margin-top: 14px;
+  padding: 10px 13px;
+  background: rgba(201,168,76,.10);
+  border-left: 3px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+.privacy-note .pn-emoji { font-size: 14px; margin-right: 4px; }
+
 /* Action buttons */
 .action-row {
   display: -ms-grid;
@@ -629,12 +642,53 @@ body::before {
   transform: scale(1.03);
 }
 
-/* Video thumbnail canvas */
-.gallery-item canvas.vid-thumb {
+/* Video preview in gallery — autoplay muted loop */
+.gallery-item video.vid-preview {
   width: 100%;
   display: block;
+  -o-object-fit: cover;
+  object-fit: cover;
+  max-height: 280px;
+  background: var(--cream2);
 }
-.gallery-item video.vid-hidden { display: none; }
+/* Placeholder shown while video hasn't loaded yet */
+.gallery-item .vid-placeholder {
+  width: 100%;
+  min-height: 140px;
+  background: var(--cream2);
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 8px;
+  color: var(--forest-mid);
+}
+.vid-placeholder-icon {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  background: rgba(45,74,62,.15);
+  display: -webkit-box;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  font-size: 18px;
+}
+.vid-placeholder-txt {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: .04em;
+}
 
 /* Overlay */
 .gallery-overlay {
@@ -1088,6 +1142,9 @@ footer {
       <span>⬆</span><span id="lbl-submit"></span>
     </button>
     <div class="status-line" id="status-line"></div>
+
+    <!-- Nota menores -->
+    <div class="privacy-note" id="privacy-note"></div>
   </div>
 
   <!-- Success -->
@@ -1206,6 +1263,7 @@ var T = {
     errEmpty: 'Selecciona al menys una foto',
     errNet: 'Error de xarxa. Comprova la connexió.',
     footer: 'Fet amb amor per a la nostra boda  ·  N & S  ·  12·12·2026',
+    privacyNote: '🔒 Si hi ha menors a les fotos, tranquil·la/tranquil. Aquesta web la gestionem nosaltres i les fotos no es publicaran en cap xarxa social. Et demanem, però, que tingues cura si les comparteixes tu per altres canals 💛',
   },
   es: {
     venue: 'Hotel Las Arenas · Valencia',
@@ -1237,6 +1295,7 @@ var T = {
     errEmpty: 'Selecciona al menos una foto',
     errNet: 'Error de red. Comprueba la conexión.',
     footer: 'Hecho con amor para nuestra boda  ·  N & S  ·  12·12·2026',
+    privacyNote: '🔒 Si hay menores en las fotos, no te preocupes. Esta web la gestionamos nosotros y las fotos no se publicarán en redes sociales. Solo te pedimos que tengas cuidado si las compartes tú por otros canales 💛',
   },
   en: {
     venue: 'Hotel Las Arenas · Valencia',
@@ -1268,6 +1327,7 @@ var T = {
     errEmpty: 'Select at least one photo',
     errNet: 'Network error. Check your connection.',
     footer: 'Made with love for our wedding  ·  N & S  ·  12·12·2026',
+    privacyNote: "🔒 If there are children in any photos, don't worry. This site is managed by us and photos won't be shared on social media. Just be mindful if you share them yourself through other channels 💛",
   }
 };
 
@@ -1308,6 +1368,7 @@ function applyUI() {
   document.getElementById('adm-logout-btn').textContent     = t.admLogout;
   document.getElementById('adm-close-btn').textContent      = t.admClose;
   document.getElementById('footer-txt').textContent         = t.footer;
+  document.getElementById('privacy-note').textContent       = t.privacyNote;
 }
 
 /* ═══════════════════════════════════════════
@@ -1667,117 +1728,108 @@ function buildItem(item, idx) {
   return wrap;
 }
 
-/* ─── Video thumbnail via canvas ─── */
+/* ─── Video preview en galería ────────────────────────────────────────
+   Estrategia: <video autoplay muted loop playsinline> visible en el grid.
+   Sin canvas, sin CORS canvas taint, funciona en todos los browsers.
+   ─ Mientras no ha cargado: placeholder crema con icono ▶
+   ─ Al entrar en viewport (IntersectionObserver): se asigna src y se
+     inicia el autoplay silenciado → el browser muestra frames reales.
+   ─ Si el vídeo dura >4 s, saltamos entre 3 puntos del vídeo cada 2 s
+     para dar un efecto de "slideshow" de previews.
+   ─ Al salir del viewport: pausamos y limpiamos src para ahorrar RAM/red.
+─────────────────────────────────────────────────────────────────────── */
 function buildVideoThumb(wrap, url, item, idx) {
-  // ── Estrategia robusta cross-browser ──────────────────────────────
-  // SIN crossorigin: evita que el canvas quede "tainted" por CORS.
-  // El canvas puede dibujar vídeos del mismo dominio efectivo (Cloudflare
-  // Worker con CORS abierto) siempre que NO pidamos crossorigin, ya que
-  // el browser no hace preflight y el taint no se activa.
-  // ─────────────────────────────────────────────────────────────────
 
-  var canvas = document.createElement('canvas');
-  canvas.className = 'vid-thumb';
+  // ── Placeholder crema con ▶ ───────────────────────────────────────
+  var placeholder = document.createElement('div');
+  placeholder.className = 'vid-placeholder';
+  placeholder.innerHTML =
+    '<div class="vid-placeholder-icon">▶</div>' +
+    '<div class="vid-placeholder-txt">vídeo</div>';
+  wrap.appendChild(placeholder);
 
-  // Placeholder inmediato: fondo crema con ▶ mientras carga
-  canvas.width  = 320;
-  canvas.height = 180;
-  canvas.style.minHeight = '120px';
-  (function() {
-    var ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#ede6d6';
-    ctx.fillRect(0, 0, 320, 180);
-    // Círculo semitransparente
-    ctx.fillStyle = 'rgba(45,74,62,0.18)';
-    ctx.beginPath();
-    ctx.arc(160, 90, 36, 0, Math.PI * 2);
-    ctx.fill();
-    // Triángulo ▶
-    ctx.fillStyle = 'rgba(45,74,62,0.55)';
-    ctx.beginPath();
-    ctx.moveTo(148, 72); ctx.lineTo(148, 108); ctx.lineTo(178, 90);
-    ctx.closePath();
-    ctx.fill();
-  })();
-  wrap.appendChild(canvas);
+  var vid = null;
+  var slideTimer = null;
+  var loaded = false;
 
-  var captured = false;
-
-  function doCapture(vid) {
-    if (captured) return;
-    try {
-      var w = vid.videoWidth  || 320;
-      var h = vid.videoHeight || 180;
-      canvas.width  = w;
-      canvas.height = h;
-      var ctx = canvas.getContext('2d');
-      ctx.drawImage(vid, 0, 0, w, h);
-
-      // Verificar que no es blanco/negro puro (canvas tainted lanza en getImageData)
-      try {
-        var d = ctx.getImageData(0, 0, 4, 4).data;
-        var sum = 0;
-        for (var i = 0; i < d.length; i++) sum += d[i];
-        if (sum === 0) return; // frame negro → no marcar captured, dejamos que siga
-      } catch(secErr) {
-        // getImageData bloqueado por CORS → el frame sí se dibujó, lo aceptamos
-      }
-      captured = true;
-    } catch(e) { /* tainted o error — el placeholder queda */ }
+  function startSlideshow() {
+    // Salta entre ~20%, ~50%, ~80% de la duración cada 2 s
+    var dur = vid.duration;
+    if (!dur || dur < 4) return; // vídeo muy corto → loop normal
+    var points = [dur * 0.15, dur * 0.50, dur * 0.80];
+    var pidx = 0;
+    slideTimer = setInterval(function() {
+      pidx = (pidx + 1) % points.length;
+      vid.currentTime = points[pidx];
+    }, 2200);
   }
 
-  function loadThumb() {
-    var vid = document.createElement('video');
-    // SIN crossorigin para evitar taint en canvas
-    vid.muted    = true;
-    vid.setAttribute('playsinline', '');
-    vid.preload  = 'metadata';
-    vid.style.display = 'none';
-    document.body.appendChild(vid); // fuera del DOM visible para que cargue
+  function stopSlideshow() {
+    if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
+  }
 
-    var seeked = false;
-
-    vid.addEventListener('loadedmetadata', function() {
-      // Safari necesita currentTime antes de que haya datos — usamos 0.1s
-      vid.currentTime = 0.1;
-    });
-
-    function onFrame() {
-      if (seeked) return;
-      seeked = true;
-      doCapture(vid);
-      vid.pause();
-      vid.src   = '';
-      vid.load();
-      vid.remove();
+  function activateVideo() {
+    if (loaded) {
+      // Ya cargado antes — sólo retomamos
+      vid.play().catch(function() {});
+      startSlideshow();
+      return;
     }
 
-    vid.addEventListener('seeked',      onFrame);
-    vid.addEventListener('loadeddata',  function() {
-      // Chrome/Firefox a veces disparan loadeddata antes de seeked
-      setTimeout(function() { if (!seeked) onFrame(); }, 200);
-    });
-    vid.addEventListener('timeupdate',  function() {
-      // Fallback universal: en cuanto haya posición capturamos
-      if (!seeked && vid.currentTime > 0) onFrame();
-    });
-    vid.addEventListener('error', function() {
-      // Nada que hacer: el placeholder con ▶ ya está visible
-      vid.remove();
+    vid = document.createElement('video');
+    vid.className  = 'vid-preview';
+    vid.muted      = true;
+    vid.setAttribute('playsinline', '');
+    vid.setAttribute('webkit-playsinline', '');
+    vid.loop       = true;
+    vid.preload    = 'auto';
+    vid.style.opacity = '0';
+    vid.style.transition = 'opacity .4s';
+
+    vid.addEventListener('loadeddata', function() {
+      // Primer frame disponible → ocultamos placeholder, mostramos vídeo
+      loaded = true;
+      placeholder.style.display = 'none';
+      vid.style.opacity = '1';
+      startSlideshow();
     });
 
+    vid.addEventListener('error', function() {
+      // Si falla (formato no soportado etc.) el placeholder queda visible
+    });
+
+    wrap.insertBefore(vid, wrap.firstChild);
     vid.src = url;
     vid.load();
+    vid.play().catch(function() {});
   }
 
-  // Lazy load: solo cargamos el vídeo cuando el item entra en viewport
+  function deactivateVideo() {
+    stopSlideshow();
+    if (vid) {
+      vid.pause();
+      // Liberar memoria de red: en móvil es importante
+      vid.src = '';
+      vid.load();
+      vid.style.opacity = '0';
+      loaded = false;
+      placeholder.style.display = '';
+    }
+  }
+
+  // ── IntersectionObserver: activar al entrar en viewport ───────────
   if ('IntersectionObserver' in window) {
-    var obs = new IntersectionObserver(function(entries, o) {
-      if (entries[0].isIntersecting) { loadThumb(); o.disconnect(); }
-    }, { rootMargin: '300px' });
-    obs.observe(wrap);
+    var io = new IntersectionObserver(function(entries) {
+      if (entries[0].isIntersecting) {
+        activateVideo();
+      } else {
+        deactivateVideo();
+      }
+    }, { rootMargin: '100px', threshold: 0.1 });
+    io.observe(wrap);
   } else {
-    loadThumb();
+    // Fallback: activar directamente
+    activateVideo();
   }
 }
 

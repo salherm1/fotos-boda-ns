@@ -1669,87 +1669,115 @@ function buildItem(item, idx) {
 
 /* ─── Video thumbnail via canvas ─── */
 function buildVideoThumb(wrap, url, item, idx) {
-  // Hidden video element to seek and capture frame
-  var vid = document.createElement('video');
-  vid.className = 'vid-hidden';
-  vid.setAttribute('crossorigin', 'anonymous');
-  vid.muted = true;
-  vid.setAttribute('playsinline', '');
-  vid.preload = 'metadata';
+  // ── Estrategia robusta cross-browser ──────────────────────────────
+  // SIN crossorigin: evita que el canvas quede "tainted" por CORS.
+  // El canvas puede dibujar vídeos del mismo dominio efectivo (Cloudflare
+  // Worker con CORS abierto) siempre que NO pidamos crossorigin, ya que
+  // el browser no hace preflight y el taint no se activa.
+  // ─────────────────────────────────────────────────────────────────
 
   var canvas = document.createElement('canvas');
   canvas.className = 'vid-thumb';
 
+  // Placeholder inmediato: fondo crema con ▶ mientras carga
+  canvas.width  = 320;
+  canvas.height = 180;
+  canvas.style.minHeight = '120px';
+  (function() {
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ede6d6';
+    ctx.fillRect(0, 0, 320, 180);
+    // Círculo semitransparente
+    ctx.fillStyle = 'rgba(45,74,62,0.18)';
+    ctx.beginPath();
+    ctx.arc(160, 90, 36, 0, Math.PI * 2);
+    ctx.fill();
+    // Triángulo ▶
+    ctx.fillStyle = 'rgba(45,74,62,0.55)';
+    ctx.beginPath();
+    ctx.moveTo(148, 72); ctx.lineTo(148, 108); ctx.lineTo(178, 90);
+    ctx.closePath();
+    ctx.fill();
+  })();
+  wrap.appendChild(canvas);
+
   var captured = false;
 
-  function capture() {
+  function doCapture(vid) {
     if (captured) return;
-    captured = true;
     try {
-      canvas.width  = vid.videoWidth  || 320;
-      canvas.height = vid.videoHeight || 180;
+      var w = vid.videoWidth  || 320;
+      var h = vid.videoHeight || 180;
+      canvas.width  = w;
+      canvas.height = h;
       var ctx = canvas.getContext('2d');
-      ctx.drawImage(vid, 0, 0, canvas.width, canvas.height);
-      // Check if canvas is blank (Safari issue)
-      var d = ctx.getImageData(0, 0, 4, 4).data;
-      var blank = true;
-      for (var i = 0; i < d.length; i++) { if (d[i] > 0) { blank = false; break; } }
-      if (blank) {
-        // Fallback: show play icon placeholder
-        canvas.style.background = 'var(--cream2)';
-        canvas.style.minHeight = '120px';
-        ctx.fillStyle = 'rgba(45,74,62,0.3)';
-        ctx.font = '48px serif';
-        ctx.textAlign = 'center';
-        ctx.fillText('▶', canvas.width/2, canvas.height/2 + 16);
+      ctx.drawImage(vid, 0, 0, w, h);
+
+      // Verificar que no es blanco/negro puro (canvas tainted lanza en getImageData)
+      try {
+        var d = ctx.getImageData(0, 0, 4, 4).data;
+        var sum = 0;
+        for (var i = 0; i < d.length; i++) sum += d[i];
+        if (sum === 0) return; // frame negro → no marcar captured, dejamos que siga
+      } catch(secErr) {
+        // getImageData bloqueado por CORS → el frame sí se dibujó, lo aceptamos
       }
-    } catch(e) {
-      canvas.style.background = 'var(--cream2)';
-      canvas.style.minHeight = '120px';
-    }
-    wrap.insertBefore(canvas, wrap.firstChild);
-    vid.remove();
+      captured = true;
+    } catch(e) { /* tainted o error — el placeholder queda */ }
   }
 
-  vid.addEventListener('loadedmetadata', function() {
-    vid.currentTime = 0.001; // Trigger frame load
-  });
-  vid.addEventListener('seeked', capture);
-  vid.addEventListener('loadeddata', function() {
-    // Safari sometimes fires loadeddata without seeked
-    setTimeout(function() { if (!captured) capture(); }, 300);
-  });
-  vid.addEventListener('error', function() {
-    if (!captured) {
-      captured = true;
-      canvas.style.background = 'var(--cream2)';
-      canvas.style.minHeight = '120px';
-      var ctx = canvas.getContext('2d');
-      canvas.width = 320; canvas.height = 180;
-      ctx.fillStyle = 'rgba(45,74,62,0.25)';
-      ctx.font = '44px serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('▶', 160, 100);
-      wrap.insertBefore(canvas, wrap.firstChild);
+  function loadThumb() {
+    var vid = document.createElement('video');
+    // SIN crossorigin para evitar taint en canvas
+    vid.muted    = true;
+    vid.setAttribute('playsinline', '');
+    vid.preload  = 'metadata';
+    vid.style.display = 'none';
+    document.body.appendChild(vid); // fuera del DOM visible para que cargue
+
+    var seeked = false;
+
+    vid.addEventListener('loadedmetadata', function() {
+      // Safari necesita currentTime antes de que haya datos — usamos 0.1s
+      vid.currentTime = 0.1;
+    });
+
+    function onFrame() {
+      if (seeked) return;
+      seeked = true;
+      doCapture(vid);
+      vid.pause();
+      vid.src   = '';
+      vid.load();
       vid.remove();
     }
-  });
 
-  wrap.appendChild(vid);
+    vid.addEventListener('seeked',      onFrame);
+    vid.addEventListener('loadeddata',  function() {
+      // Chrome/Firefox a veces disparan loadeddata antes de seeked
+      setTimeout(function() { if (!seeked) onFrame(); }, 200);
+    });
+    vid.addEventListener('timeupdate',  function() {
+      // Fallback universal: en cuanto haya posición capturamos
+      if (!seeked && vid.currentTime > 0) onFrame();
+    });
+    vid.addEventListener('error', function() {
+      // Nada que hacer: el placeholder con ▶ ya está visible
+      vid.remove();
+    });
 
-  // Lazy-load the video src using IntersectionObserver when available
-  if ('IntersectionObserver' in window) {
-    var obs = new IntersectionObserver(function(entries, o) {
-      if (entries[0].isIntersecting) {
-        vid.src = url;
-        vid.load();
-        o.disconnect();
-      }
-    }, { rootMargin: '200px' });
-    obs.observe(wrap);
-  } else {
     vid.src = url;
     vid.load();
+  }
+
+  // Lazy load: solo cargamos el vídeo cuando el item entra en viewport
+  if ('IntersectionObserver' in window) {
+    var obs = new IntersectionObserver(function(entries, o) {
+      if (entries[0].isIntersecting) { loadThumb(); o.disconnect(); }
+    }, { rootMargin: '300px' });
+    obs.observe(wrap);
+  } else {
+    loadThumb();
   }
 }
 
@@ -1801,12 +1829,34 @@ function lbRender() {
 
   if (item.isVideo) {
     var vid = document.createElement('video');
-    vid.src = url;
+    // muted es necesario para que autoplay funcione en todos los navegadores
+    vid.muted    = false; // el usuario quiere oír el audio en lightbox
     vid.controls = true;
-    vid.autoplay = true;
     vid.setAttribute('playsinline', '');
+    vid.preload  = 'auto';
     vid.className = 'lb-media';
+
+    // Tipo MIME explícito según extensión — Safari lo necesita
+    var ext = (item.key.match(/\.([^.]+)$/) || ['','mp4'])[1].toLowerCase();
+    var mimeMap = { mp4:'video/mp4', mov:'video/mp4', m4v:'video/mp4',
+                    webm:'video/webm', ogv:'video/ogg', avi:'video/x-msvideo' };
+    var mime = mimeMap[ext] || 'video/mp4';
+
+    var source = document.createElement('source');
+    source.src  = url;
+    source.type = mime;
+    vid.appendChild(source);
+
+    // Intentar play automático (con muted como fallback si el browser lo bloquea)
     wrap.appendChild(vid);
+    var playPromise = vid.play();
+    if (playPromise !== undefined) {
+      playPromise.catch(function() {
+        // Browser bloqueó autoplay sin muted → lo silenciamos y reintentamos
+        vid.muted = true;
+        vid.play().catch(function() {});
+      });
+    }
   } else {
     var img = document.createElement('img');
     img.src = url;

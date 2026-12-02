@@ -1830,13 +1830,18 @@ function getImgObserver() {
   imgObserver = new IntersectionObserver(function(entries) {
     entries.forEach(function(e) {
       if (!e.isIntersecting) return;
-      var img = e.target;
-      var src = img.dataset.src;
-      if (src && !img.src) {
-        img.src = src;
-        img.removeAttribute('data-src');
+      var el  = e.target;                        // puede ser wrap o img
+      var src = el.dataset.lazySrc || el.dataset.src;
+      if (src) {
+        // Si observamos el wrap, buscamos el img hijo; si observamos img, es él mismo
+        var img = (el.tagName === 'IMG') ? el : el.querySelector('img');
+        if (img && !img.src) {
+          img.src = src;
+          delete el.dataset.lazySrc;
+          delete el.dataset.src;
+        }
       }
-      imgObserver.unobserve(img);
+      imgObserver.unobserve(el);
     });
   }, { rootMargin: '400px' });
   return imgObserver;
@@ -1979,32 +1984,32 @@ function buildItem(item, idx) {
     wrap.appendChild(ph);
 
     // ── Imagen con lazy load via IntersectionObserver ───────────────
-    // NO asignamos img.src aquí → evita el bug de Safari iOS con columns
+    // La imagen se observa por el WRAP (que sí es visible), no por img,
+    // para evitar el bug de display:none que nunca intersecta.
     var img = document.createElement('img');
-    img.alt     = item.key.split('/').pop().split('_').slice(2).join('_') || item.key.split('/').pop();
+    img.alt      = item.key.split('/').pop().split('_').slice(2).join('_') || item.key.split('/').pop();
     img.decoding = 'async';
-    img.style.display = 'none';   // oculta hasta que cargue
+    // img.src se asigna más abajo, solo cuando el wrap entra en viewport
 
     img.onload = function() {
-      ph.style.display  = 'none';
-      img.style.display = '';
+      ph.style.display = 'none';
     };
     img.onerror = function() {
       ph.textContent = '⚠️';
-      ph.title       = 'No se pudo cargar: ' + item.key;
+      ph.title = 'No se pudo cargar: ' + item.key;
       console.warn('[gallery] error img:', item.key);
     };
 
+    wrap.appendChild(img);
+
+    // Observar el WRAP (visible) en vez del img (podría ser invisible)
     var obs = getImgObserver();
     if (obs) {
-      img.dataset.src = url;
-      obs.observe(img);
+      wrap.dataset.lazySrc = url;   // guardamos en el wrap
+      obs.observe(wrap);            // el observer asigna img.src al detectar
     } else {
-      // Fallback: sin IO (Safari muy antiguo) → cargamos directo
-      img.src = url;
+      img.src = url;                // fallback directo
     }
-
-    wrap.appendChild(img);
   }
 
   // Overlay con autor / comentario

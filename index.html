@@ -2,789 +2,1011 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#2a2118">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1a140e">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>N · S — Fotos de la Boda</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-  :root {
-    --gold: #c9a84c;
-    --gold-light: #e8d5a3;
-    --dark: #1a140e;
-    --dark2: #2a2118;
-    --dark3: #3a3020;
-    --text: #f0e8d8;
-    --text-muted: #a09070;
-  }
+/* ═══════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════ */
+:root {
+  --gold:       #c9a84c;
+  --gold-dim:   #9a7c35;
+  --gold-light: #e8d5a3;
+  --dark:       #100d08;
+  --dark2:      #1e1812;
+  --dark3:      #2a2118;
+  --dark4:      #38301f;
+  --text:       #f0e8d8;
+  --muted:      #857560;
+  --radius:     14px;
+  --transition: 0.22s cubic-bezier(.4,0,.2,1);
+}
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ═══════════════════════════════════════════
+   RESET & BASE
+═══════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: 'Jost', sans-serif;
+  font-weight: 300;
+  min-height: 100dvh;
+  overflow-x: hidden;
+}
+img, video { display: block; }
+button { cursor: pointer; font-family: inherit; }
+input, textarea { font-family: inherit; }
 
-  body {
-    background: var(--dark);
-    color: var(--text);
-    font-family: 'Jost', sans-serif;
-    font-weight: 300;
-    min-height: 100vh;
-    overflow-x: hidden;
-  }
+/* ═══════════════════════════════════════════
+   HERO
+═══════════════════════════════════════════ */
+.hero {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px 40px;
+  text-align: center;
+  position: relative;
+  background:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(201,168,76,.14) 0%, transparent 70%),
+    var(--dark);
+}
 
-  /* ── HERO ── */
-  .hero {
-    min-height: 100svh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 40px 24px 32px;
-    position: relative;
-    text-align: center;
-    background:
-      radial-gradient(ellipse at 50% 0%, rgba(201,168,76,0.12) 0%, transparent 65%),
-      var(--dark);
-  }
+.ornament {
+  color: var(--gold);
+  opacity: .35;
+  font-size: 18px;
+  letter-spacing: 10px;
+  margin-bottom: 28px;
+}
 
-  .monogram {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(72px, 22vw, 130px);
-    font-weight: 300;
-    color: var(--gold);
-    letter-spacing: 0.08em;
-    line-height: 1;
-    margin-bottom: 8px;
-  }
+.monogram {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(80px, 24vw, 140px);
+  font-weight: 300;
+  color: var(--gold);
+  letter-spacing: .06em;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.monogram em { font-style: italic; }
 
-  .monogram span { font-style: italic; }
+.date-line {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(13px, 3.5vw, 17px);
+  color: var(--gold-light);
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
 
-  .date-line {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(14px, 4vw, 18px);
-    color: var(--gold-light);
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
-    margin-bottom: 32px;
-  }
+.venue-line {
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: .12em;
+  margin-bottom: 44px;
+}
 
-  .tagline {
-    font-family: 'Cormorant Garamond', serif;
-    font-style: italic;
-    font-size: clamp(18px, 5vw, 24px);
-    color: var(--text-muted);
-    margin-bottom: 48px;
-    max-width: 320px;
-    line-height: 1.5;
-  }
+/* ═══════════════════════════════════════════
+   UPLOAD CARD
+═══════════════════════════════════════════ */
+.upload-card {
+  width: 100%;
+  max-width: 400px;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,.18);
+  border-radius: 20px;
+  padding: 28px 24px 24px;
+}
 
-  /* ── UPLOAD ZONE ── */
-  .upload-card {
-    background: var(--dark2);
-    border: 1px solid rgba(201,168,76,0.25);
-    border-radius: 16px;
-    padding: 32px 24px;
-    width: 100%;
-    max-width: 420px;
-    margin: 0 auto;
-  }
+.card-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 22px;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.card-sub {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 22px;
+}
 
-  .upload-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(22px, 6vw, 28px);
-    color: var(--gold);
-    margin-bottom: 8px;
-  }
+/* Name field */
+.name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 16px;
+  background: var(--dark3);
+  border: 1px solid rgba(201,168,76,.14);
+  border-radius: 10px;
+  padding: 10px 14px;
+}
+.name-row svg { flex-shrink: 0; color: var(--muted); }
+.name-input {
+  flex: 1;
+  background: none;
+  border: none;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 300;
+  outline: none;
+}
+.name-input::placeholder { color: var(--muted); }
 
-  .upload-sub {
-    font-size: 14px;
-    color: var(--text-muted);
-    margin-bottom: 28px;
-    line-height: 1.5;
-  }
+/* Drop zone */
+.drop-zone {
+  border: 1.5px dashed rgba(201,168,76,.25);
+  border-radius: 12px;
+  padding: 28px 16px;
+  text-align: center;
+  margin-bottom: 14px;
+  transition: border-color var(--transition), background var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+.drop-zone.drag-over {
+  border-color: var(--gold);
+  background: rgba(201,168,76,.05);
+}
+.drop-zone-icon { font-size: 32px; margin-bottom: 8px; }
+.drop-zone-text { font-size: 13px; color: var(--muted); line-height: 1.5; }
+.drop-zone-text strong { color: var(--gold-light); font-weight: 400; }
 
-  .btn-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
+/* Action buttons */
+.action-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.btn-pick {
+  padding: 12px 8px;
+  border-radius: 10px;
+  border: none;
+  font-size: 13px;
+  font-weight: 400;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  transition: transform var(--transition), opacity var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-pick:active { transform: scale(.95); opacity: .8; }
+.btn-pick-cam  { background: var(--gold); color: #100d08; }
+.btn-pick-gal  { background: var(--dark3); color: var(--gold-light); border: 1px solid rgba(201,168,76,.2); }
+.btn-pick span:first-child { font-size: 22px; }
 
-  .btn {
-    padding: 14px 10px;
-    border: none;
-    border-radius: 10px;
-    font-family: 'Jost', sans-serif;
-    font-size: 14px;
-    font-weight: 400;
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 6px;
-    transition: transform 0.15s, opacity 0.15s;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .btn:active { transform: scale(0.96); opacity: 0.85; }
+/* Preview strip */
+.preview-strip {
+  display: none;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.preview-strip.show { display: flex; }
+.preview-thumb-wrap {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid rgba(201,168,76,.2);
+  flex-shrink: 0;
+}
+.preview-thumb-wrap img,
+.preview-thumb-wrap video {
+  width: 100%; height: 100%; object-fit: cover;
+}
+.preview-thumb-remove {
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 18px; height: 18px;
+  background: rgba(0,0,0,.7);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+.preview-count { font-size: 12px; color: var(--muted); margin-bottom: 10px; display: none; }
+.preview-count.show { display: block; }
 
-  .btn-camera { background: var(--gold); color: #1a140e; }
-  .btn-gallery { background: var(--dark3); color: var(--gold-light); border: 1px solid rgba(201,168,76,0.3); }
+/* Comment */
+.comment-wrap { margin-bottom: 14px; display: none; }
+.comment-wrap.show { display: block; }
+.comment-input {
+  width: 100%;
+  background: var(--dark3);
+  border: 1px solid rgba(201,168,76,.14);
+  border-radius: 10px;
+  padding: 10px 14px;
+  color: var(--text);
+  font-size: 13px;
+  resize: none;
+  outline: none;
+  transition: border-color var(--transition);
+  line-height: 1.5;
+}
+.comment-input:focus { border-color: rgba(201,168,76,.4); }
+.comment-input::placeholder { color: var(--muted); }
 
-  .btn-icon { font-size: 24px; }
+/* Progress */
+.progress-wrap { display: none; margin-bottom: 12px; }
+.progress-wrap.show { display: block; }
+.progress-track {
+  height: 4px;
+  background: var(--dark4);
+  border-radius: 100px;
+  overflow: hidden;
+  margin-bottom: 6px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--gold);
+  border-radius: 100px;
+  width: 0%;
+  transition: width .3s;
+}
+.progress-label { font-size: 11px; color: var(--muted); text-align: center; }
 
-  .btn-submit {
-    width: 100%;
-    padding: 16px;
-    background: var(--gold);
-    color: #1a140e;
-    border: none;
-    border-radius: 10px;
-    font-family: 'Jost', sans-serif;
-    font-size: 15px;
-    font-weight: 400;
-    cursor: pointer;
-    display: none;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    transition: transform 0.15s, opacity 0.15s;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .btn-submit:active { transform: scale(0.97); }
-  .btn-submit.visible { display: flex; }
-  .btn-submit:disabled { opacity: 0.6; cursor: default; }
+/* Submit */
+.btn-submit {
+  width: 100%;
+  padding: 15px;
+  background: var(--gold);
+  color: #100d08;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform var(--transition), opacity var(--transition);
+  -webkit-tap-highlight-color: transparent;
+}
+.btn-submit.show { display: flex; }
+.btn-submit:disabled { opacity: .55; }
+.btn-submit:not(:disabled):active { transform: scale(.97); }
 
-  /* Preview */
-  .preview-wrap {
-    display: none;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 16px;
-    justify-content: center;
-  }
-  .preview-wrap.visible { display: flex; }
-  .preview-thumb {
-    width: 72px; height: 72px;
-    object-fit: cover;
-    border-radius: 8px;
-    border: 1px solid rgba(201,168,76,0.3);
-  }
-  .preview-count {
-    font-size: 13px;
-    color: var(--text-muted);
-    margin-bottom: 12px;
-    display: none;
-  }
-  .preview-count.visible { display: block; }
+.status-line {
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  margin-top: 10px;
+  min-height: 18px;
+}
+.status-line.ok  { color: #7fcf7f; }
+.status-line.err { color: #cf7f7f; }
 
-  /* Progress */
-  .progress-wrap { display: none; margin-bottom: 16px; }
-  .progress-wrap.visible { display: block; }
-  .progress-bar-bg {
-    background: var(--dark3);
-    border-radius: 100px;
-    height: 6px;
-    overflow: hidden;
-    margin-bottom: 6px;
-  }
-  .progress-bar {
-    height: 100%;
-    background: var(--gold);
-    border-radius: 100px;
-    transition: width 0.3s;
-    width: 0%;
-  }
-  .progress-label { font-size: 12px; color: var(--text-muted); text-align: center; }
+/* ═══════════════════════════════════════════
+   SUCCESS SCREEN
+═══════════════════════════════════════════ */
+.success-card {
+  width: 100%; max-width: 400px;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,.18);
+  border-radius: 20px;
+  padding: 40px 28px;
+  text-align: center;
+  display: none;
+}
+.success-card.show { display: block; }
+.success-emoji { font-size: 56px; margin-bottom: 16px; }
+.success-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 26px;
+  color: var(--gold);
+  margin-bottom: 10px;
+}
+.success-body { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 28px; }
+.btn-again {
+  padding: 13px 28px;
+  background: none;
+  border: 1px solid rgba(201,168,76,.3);
+  border-radius: 10px;
+  color: var(--gold-light);
+  font-size: 14px;
+  transition: border-color var(--transition);
+}
+.btn-again:hover { border-color: var(--gold); }
 
-  /* Status */
-  .status-msg {
-    font-size: 14px;
-    text-align: center;
-    min-height: 20px;
-    color: var(--text-muted);
-    margin-top: 8px;
-  }
-  .status-msg.ok { color: #7fcf7f; }
-  .status-msg.err { color: #cf7f7f; }
+/* ═══════════════════════════════════════════
+   DIVIDER
+═══════════════════════════════════════════ */
+.divider {
+  width: 1px;
+  height: 60px;
+  background: linear-gradient(to bottom, transparent, rgba(201,168,76,.3), transparent);
+  margin: 20px auto 0;
+}
 
-  /* Success screen */
-  .success-screen {
-    display: none;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    padding: 40px 24px;
-  }
-  .success-screen.visible { display: flex; }
-  .success-icon { font-size: 64px; margin-bottom: 20px; }
-  .success-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 28px;
-    color: var(--gold);
-    margin-bottom: 12px;
-  }
-  .success-text { font-size: 15px; color: var(--text-muted); line-height: 1.6; margin-bottom: 32px; }
-  .btn-again {
-    padding: 14px 32px;
-    background: transparent;
-    border: 1px solid rgba(201,168,76,0.4);
-    border-radius: 10px;
-    color: var(--gold-light);
-    font-family: 'Jost', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-  }
+/* ═══════════════════════════════════════════
+   GALLERY SECTION
+═══════════════════════════════════════════ */
+.gallery-section {
+  padding: 48px 16px 80px;
+  max-width: 900px;
+  margin: 0 auto;
+}
 
-  /* ── DIVIDER ── */
-  .divider {
-    width: 60px; height: 1px;
-    background: rgba(201,168,76,0.3);
-    margin: 48px auto;
-  }
+.section-header { text-align: center; margin-bottom: 32px; }
+.section-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(26px, 6vw, 36px);
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+.section-sub { font-size: 13px; color: var(--muted); }
 
-  /* ── GALLERY ── */
-  .gallery-section {
-    padding: 0 16px 60px;
-    max-width: 480px;
-    margin: 0 auto;
-  }
+/* Masonry grid */
+.gallery-grid {
+  columns: 3 160px;
+  column-gap: 6px;
+}
+@media (max-width: 480px) {
+  .gallery-grid { columns: 2 120px; column-gap: 4px; }
+}
 
-  .section-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: clamp(22px, 6vw, 28px);
-    color: var(--gold);
-    text-align: center;
-    margin-bottom: 8px;
-  }
-  .section-sub {
-    font-size: 13px;
-    color: var(--text-muted);
-    text-align: center;
-    margin-bottom: 24px;
-  }
+.gallery-item {
+  break-inside: avoid;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  overflow: hidden;
+  position: relative;
+  cursor: pointer;
+  background: var(--dark3);
+}
+@media (max-width: 480px) {
+  .gallery-item { margin-bottom: 4px; border-radius: 6px; }
+}
 
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 4px;
-  }
+.gallery-item img,
+.gallery-item video {
+  width: 100%;
+  display: block;
+  transition: transform .4s cubic-bezier(.4,0,.2,1);
+}
+.gallery-item:hover img,
+.gallery-item:hover video { transform: scale(1.04); }
 
-  .gallery-item {
-    aspect-ratio: 1;
-    overflow: hidden;
-    border-radius: 4px;
-    background: var(--dark2);
-    position: relative;
-    cursor: pointer;
-  }
+.gallery-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(10,8,4,.7) 0%, transparent 50%);
+  opacity: 0;
+  transition: opacity var(--transition);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 10px;
+}
+.gallery-item:hover .gallery-overlay { opacity: 1; }
 
-  .gallery-item img, .gallery-item video {
-    width: 100%; height: 100%;
-    object-fit: cover;
-    display: block;
-  }
+.overlay-author { font-size: 11px; color: var(--gold-light); font-weight: 400; }
+.overlay-comment { font-size: 11px; color: rgba(240,232,216,.7); margin-top: 2px; }
 
-  .gallery-item .video-badge {
-    position: absolute;
-    bottom: 4px; right: 4px;
-    background: rgba(0,0,0,0.6);
-    color: #fff;
-    font-size: 10px;
-    padding: 2px 5px;
-    border-radius: 4px;
-  }
+.video-badge {
+  position: absolute;
+  top: 8px; left: 8px;
+  background: rgba(0,0,0,.55);
+  backdrop-filter: blur(4px);
+  color: #fff;
+  font-size: 11px;
+  padding: 3px 7px;
+  border-radius: 20px;
+}
 
-  .gallery-empty {
-    grid-column: 1/-1;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 14px;
-    padding: 40px 0;
-  }
+/* Admin delete btn */
+.del-btn {
+  display: none;
+  position: absolute;
+  top: 6px; right: 6px;
+  width: 28px; height: 28px;
+  background: rgba(180,40,40,.85);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  transition: transform var(--transition);
+}
+.del-btn:hover { transform: scale(1.1); }
+body.admin-mode .del-btn { display: flex; }
 
-  .gallery-loading {
-    grid-column: 1/-1;
-    text-align: center;
-    color: var(--text-muted);
-    font-size: 13px;
-    padding: 20px 0;
-  }
+.gallery-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.gallery-loading {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--muted);
+  font-size: 13px;
+}
 
-  .load-more {
-    display: block;
-    width: 100%;
-    padding: 14px;
-    margin-top: 16px;
-    background: transparent;
-    border: 1px solid rgba(201,168,76,0.3);
-    border-radius: 10px;
-    color: var(--gold-light);
-    font-family: 'Jost', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-    text-align: center;
-  }
+.btn-load-more {
+  display: block;
+  width: 100%;
+  max-width: 280px;
+  margin: 28px auto 0;
+  padding: 14px;
+  background: none;
+  border: 1px solid rgba(201,168,76,.25);
+  border-radius: 10px;
+  color: var(--gold-light);
+  font-size: 14px;
+  transition: border-color var(--transition);
+}
+.btn-load-more:hover { border-color: var(--gold); }
 
-  /* ── LIGHTBOX ── */
-  .lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.92);
-    z-index: 1000;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-  }
-  .lightbox.open { display: flex; }
-  .lightbox img, .lightbox video {
-    max-width: 95vw;
-    max-height: 80vh;
-    object-fit: contain;
-    border-radius: 8px;
-  }
-  .lightbox-close {
-    position: absolute;
-    top: 16px; right: 20px;
-    font-size: 28px;
-    color: var(--gold-light);
-    cursor: pointer;
-    background: none;
-    border: none;
-    line-height: 1;
-  }
-  .lightbox-name {
-    color: var(--text-muted);
-    font-size: 12px;
-    margin-top: 12px;
-    max-width: 90vw;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
+/* ═══════════════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════════════ */
+.lb {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(5,3,2,.96);
+  z-index: 1000;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: lbIn .18s ease;
+}
+.lb.open { display: flex; }
+@keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
 
-  /* ── ADMIN ── */
-  .admin-toggle {
-    position: fixed;
-    bottom: 20px; right: 20px;
-    width: 44px; height: 44px;
-    background: var(--dark2);
-    border: 1px solid rgba(201,168,76,0.2);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    cursor: pointer;
-    color: var(--text-muted);
-    z-index: 100;
-  }
+.lb-media {
+  max-width: min(92vw, 900px);
+  max-height: 78dvh;
+  object-fit: contain;
+  border-radius: 8px;
+}
 
-  .admin-panel {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    z-index: 200;
-    align-items: flex-end;
-    justify-content: center;
-  }
-  .admin-panel.open { display: flex; }
-  .admin-sheet {
-    background: var(--dark2);
-    border-top: 1px solid rgba(201,168,76,0.25);
-    border-radius: 20px 20px 0 0;
-    padding: 28px 24px 40px;
-    width: 100%;
-    max-width: 480px;
-  }
-  .admin-title {
-    font-family: 'Cormorant Garamond', serif;
-    font-size: 22px;
-    color: var(--gold);
-    margin-bottom: 20px;
-    text-align: center;
-  }
-  .admin-input {
-    width: 100%;
-    padding: 12px 16px;
-    background: var(--dark3);
-    border: 1px solid rgba(201,168,76,0.2);
-    border-radius: 8px;
-    color: var(--text);
-    font-family: 'Jost', sans-serif;
-    font-size: 15px;
-    margin-bottom: 12px;
-  }
-  .admin-input:focus { outline: none; border-color: var(--gold); }
-  .admin-login-btn {
-    width: 100%;
-    padding: 14px;
-    background: var(--gold);
-    color: #1a140e;
-    border: none;
-    border-radius: 8px;
-    font-family: 'Jost', sans-serif;
-    font-size: 15px;
-    cursor: pointer;
-  }
-  .admin-err { color: #cf7f7f; font-size: 13px; text-align: center; margin-top: 8px; }
-  .admin-close-btn {
-    width: 100%;
-    padding: 12px;
-    background: transparent;
-    border: 1px solid rgba(201,168,76,0.2);
-    border-radius: 8px;
-    color: var(--text-muted);
-    font-family: 'Jost', sans-serif;
-    font-size: 14px;
-    cursor: pointer;
-    margin-top: 8px;
-  }
+.lb-info {
+  margin-top: 14px;
+  text-align: center;
+  padding: 0 24px;
+}
+.lb-author { font-size: 13px; color: var(--gold-light); }
+.lb-comment { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.lb-counter { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: .05em; }
 
-  /* Delete button on gallery items (admin mode) */
-  .del-btn {
-    display: none;
-    position: absolute;
-    top: 4px; right: 4px;
-    width: 26px; height: 26px;
-    background: rgba(180,40,40,0.85);
-    border: none;
-    border-radius: 50%;
-    color: #fff;
-    font-size: 14px;
-    cursor: pointer;
-    align-items: center;
-    justify-content: center;
-    line-height: 1;
-    z-index: 10;
-  }
-  body.admin-mode .del-btn { display: flex; }
+.lb-close {
+  position: fixed;
+  top: 16px; right: 20px;
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,.08);
+  border: none;
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition);
+  z-index: 10;
+}
+.lb-close:hover { background: rgba(255,255,255,.15); }
 
-  /* ── FOOTER ── */
-  footer {
-    text-align: center;
-    padding: 32px 16px;
-    color: var(--text-muted);
-    font-size: 12px;
-    letter-spacing: 0.05em;
-  }
+.lb-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 44px; height: 44px;
+  background: rgba(255,255,255,.07);
+  border: none;
+  border-radius: 50%;
+  color: var(--text);
+  font-size: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background var(--transition), transform var(--transition);
+  z-index: 10;
+}
+.lb-nav:hover { background: rgba(255,255,255,.14); }
+.lb-prev { left: 12px; }
+.lb-next { right: 12px; }
+.lb-nav:disabled { opacity: .2; }
 
-  /* ── ORNAMENT ── */
-  .ornament {
-    color: var(--gold);
-    opacity: 0.4;
-    font-size: 20px;
-    letter-spacing: 8px;
-    margin-bottom: 24px;
-  }
+/* ═══════════════════════════════════════════
+   ADMIN BUTTON & PANEL
+═══════════════════════════════════════════ */
+.admin-fab {
+  position: fixed;
+  bottom: 22px; right: 22px;
+  width: 42px; height: 42px;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,.18);
+  border-radius: 50%;
+  color: var(--muted);
+  font-size: 17px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  transition: border-color var(--transition), color var(--transition);
+}
+.admin-fab:hover { border-color: var(--gold); color: var(--gold); }
+
+.admin-sheet-bg {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,.7);
+  z-index: 200;
+  align-items: flex-end;
+  justify-content: center;
+}
+.admin-sheet-bg.open { display: flex; }
+
+.admin-sheet {
+  width: 100%;
+  max-width: 480px;
+  background: var(--dark2);
+  border: 1px solid rgba(201,168,76,.18);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  padding: 28px 24px 44px;
+  animation: sheetUp .22s ease;
+}
+@keyframes sheetUp { from { transform: translateY(60px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.sheet-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 20px;
+  color: var(--gold);
+  text-align: center;
+  margin-bottom: 20px;
+}
+.sheet-input {
+  width: 100%;
+  padding: 12px 16px;
+  background: var(--dark3);
+  border: 1px solid rgba(201,168,76,.18);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+  margin-bottom: 10px;
+  transition: border-color var(--transition);
+}
+.sheet-input:focus { border-color: rgba(201,168,76,.5); }
+
+.sheet-btn-primary {
+  width: 100%;
+  padding: 14px;
+  background: var(--gold);
+  color: #100d08;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  transition: opacity var(--transition);
+}
+.sheet-btn-primary:hover { opacity: .9; }
+
+.sheet-btn-secondary {
+  width: 100%;
+  padding: 13px;
+  background: none;
+  border: 1px solid rgba(201,168,76,.2);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 14px;
+  margin-top: 8px;
+  transition: border-color var(--transition);
+}
+.sheet-btn-secondary:hover { border-color: rgba(201,168,76,.4); }
+
+.sheet-err { font-size: 13px; color: #cf7f7f; text-align: center; margin-top: 8px; }
+.sheet-hint { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; margin-bottom: 16px; }
+.admin-badge {
+  display: inline-block;
+  background: rgba(201,168,76,.15);
+  color: var(--gold);
+  font-size: 11px;
+  padding: 3px 8px;
+  border-radius: 20px;
+  margin-bottom: 10px;
+}
+
+/* ═══════════════════════════════════════════
+   FOOTER
+═══════════════════════════════════════════ */
+footer {
+  text-align: center;
+  padding: 32px 16px 48px;
+  color: var(--muted);
+  font-size: 12px;
+  letter-spacing: .06em;
+}
 </style>
 </head>
 <body>
 
-<!-- ══════════════════════ HERO ══════════════════════ -->
-<section class="hero">
+<!-- ══════════ HERO ══════════ -->
+<section class="hero" id="hero">
   <div class="ornament">✦ ✦ ✦</div>
-  <div class="monogram">N <span>&</span> S</div>
-  <div class="date-line">12 · 12 · 2026 — Valencia</div>
-  <p class="tagline" id="hero-tagline"></p>
+  <div class="monogram">N <em>&</em> S</div>
+  <div class="date-line">12 · 12 · 2026</div>
+  <div class="venue-line" id="venue-line"></div>
 
+  <!-- Upload card -->
   <div class="upload-card" id="upload-card">
-    <div class="upload-title" id="up-title"></div>
-    <div class="upload-sub" id="up-sub"></div>
+    <div class="card-title" id="card-title"></div>
+    <div class="card-sub"   id="card-sub"></div>
 
-    <div class="btn-row">
-      <button class="btn btn-camera" onclick="triggerCamera()">
-        <span class="btn-icon">📷</span>
-        <span id="btn-camera-lbl"></span>
+    <!-- Name -->
+    <div class="name-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <input class="name-input" id="name-input" type="text" autocomplete="name" spellcheck="false">
+    </div>
+
+    <!-- Drop zone (desktop) -->
+    <div class="drop-zone" id="drop-zone">
+      <div class="drop-zone-icon">🖼️</div>
+      <div class="drop-zone-text" id="drop-text"></div>
+    </div>
+
+    <!-- Camera / Gallery buttons -->
+    <div class="action-row">
+      <button class="btn-pick btn-pick-cam" onclick="triggerCam()">
+        <span>📷</span>
+        <span id="lbl-cam"></span>
       </button>
-      <button class="btn btn-gallery" onclick="triggerGallery()">
-        <span class="btn-icon">🖼️</span>
-        <span id="btn-gallery-lbl"></span>
+      <button class="btn-pick btn-pick-gal" onclick="triggerGal()">
+        <span>🖼️</span>
+        <span id="lbl-gal"></span>
       </button>
     </div>
 
+    <!-- Previews -->
+    <div class="preview-strip" id="preview-strip"></div>
     <div class="preview-count" id="preview-count"></div>
-    <div class="preview-wrap" id="preview-wrap"></div>
 
+    <!-- Comment -->
+    <div class="comment-wrap" id="comment-wrap">
+      <textarea class="comment-input" id="comment-input" rows="2" id="comment-input"></textarea>
+    </div>
+
+    <!-- Progress -->
     <div class="progress-wrap" id="progress-wrap">
-      <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar"></div></div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
       <div class="progress-label" id="progress-label"></div>
     </div>
 
+    <!-- Submit -->
     <button class="btn-submit" id="btn-submit" onclick="startUpload()">
-      <span>⬆️</span>
-      <span id="btn-submit-lbl"></span>
+      <span>⬆️</span><span id="lbl-submit"></span>
     </button>
-
-    <div class="status-msg" id="status-msg"></div>
+    <div class="status-line" id="status-line"></div>
   </div>
 
-  <div class="upload-card success-screen" id="success-screen">
-    <div class="success-icon">💛</div>
+  <!-- Success -->
+  <div class="success-card" id="success-card">
+    <div class="success-emoji">💛</div>
     <div class="success-title" id="suc-title"></div>
-    <div class="success-text" id="suc-text"></div>
+    <div class="success-body"  id="suc-body"></div>
     <button class="btn-again" id="btn-again" onclick="resetUpload()"></button>
   </div>
+
+  <div class="divider"></div>
 </section>
 
-<div class="divider"></div>
-
-<!-- ══════════════════════ GALLERY ══════════════════════ -->
+<!-- ══════════ GALLERY ══════════ -->
 <section class="gallery-section">
-  <div class="section-title" id="gal-title"></div>
-  <div class="section-sub" id="gal-sub"></div>
+  <div class="section-header">
+    <div class="section-title" id="gal-title"></div>
+    <div class="section-sub"   id="gal-sub"></div>
+  </div>
   <div class="gallery-grid" id="gallery-grid">
     <div class="gallery-loading" id="gallery-loading"></div>
   </div>
-  <button class="load-more" id="load-more" onclick="loadMore()" style="display:none" id="load-more-btn"></button>
+  <button class="btn-load-more" id="btn-load-more" style="display:none" onclick="loadMore()"></button>
 </section>
 
-<!-- ══════════════════════ LIGHTBOX ══════════════════════ -->
-<div class="lightbox" id="lightbox">
-  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
-  <div id="lightbox-content"></div>
-  <div class="lightbox-name" id="lightbox-name"></div>
+<!-- ══════════ LIGHTBOX ══════════ -->
+<div class="lb" id="lb">
+  <button class="lb-close" onclick="lbClose()">✕</button>
+  <button class="lb-nav lb-prev" id="lb-prev" onclick="lbNav(-1)">‹</button>
+  <div id="lb-media-wrap"></div>
+  <div class="lb-info">
+    <div class="lb-author"  id="lb-author"></div>
+    <div class="lb-comment" id="lb-comment"></div>
+    <div class="lb-counter" id="lb-counter"></div>
+  </div>
+  <button class="lb-nav lb-next" id="lb-next" onclick="lbNav(1)">›</button>
 </div>
 
-<!-- ══════════════════════ ADMIN ══════════════════════ -->
-<button class="admin-toggle" onclick="openAdmin()" title="Admin">⚙️</button>
+<!-- ══════════ ADMIN ══════════ -->
+<button class="admin-fab" onclick="openAdmin()">⚙</button>
 
-<div class="admin-panel" id="admin-panel">
+<div class="admin-sheet-bg" id="admin-bg">
   <div class="admin-sheet">
-    <div class="admin-title" id="adm-title"></div>
-    <div id="adm-login-form">
-      <input class="admin-input" type="password" id="adm-pass" placeholder="••••••" autocomplete="current-password">
-      <button class="admin-login-btn" onclick="adminLogin()" id="adm-login-btn"></button>
-      <div class="admin-err" id="adm-err"></div>
+    <div class="sheet-title" id="adm-title"></div>
+    <div id="adm-login">
+      <input class="sheet-input" id="adm-pass" type="password" placeholder="••••••" autocomplete="current-password">
+      <button class="sheet-btn-primary" onclick="adminLogin()" id="adm-login-btn"></button>
+      <div class="sheet-err" id="adm-err"></div>
     </div>
     <div id="adm-logged" style="display:none; text-align:center;">
-      <p style="color:var(--text-muted);font-size:14px;margin-bottom:16px;" id="adm-hint"></p>
-      <button class="admin-login-btn" onclick="adminLogout()" id="adm-logout-btn" style="background:var(--dark3);color:var(--gold-light);border:1px solid rgba(201,168,76,0.3)"></button>
+      <div class="admin-badge">Admin</div>
+      <div class="sheet-hint" id="adm-hint"></div>
+      <button class="sheet-btn-secondary" onclick="adminLogout()" id="adm-logout-btn"></button>
     </div>
-    <button class="admin-close-btn" onclick="closeAdmin()" id="adm-close-btn"></button>
+    <button class="sheet-btn-secondary" onclick="closeAdmin()" id="adm-close-btn"></button>
   </div>
 </div>
 
 <!-- Hidden file inputs -->
-<input type="file" id="input-camera" accept="image/*,video/*" capture="environment" multiple style="display:none">
-<input type="file" id="input-gallery" accept="image/*,video/*" multiple style="display:none">
+<input type="file" id="input-cam" accept="image/*,video/*" capture="environment" multiple style="display:none">
+<input type="file" id="input-gal" accept="image/*,video/*" multiple style="display:none">
 
-<!-- ══════════════════════ FOOTER ══════════════════════ -->
-<footer>
-  <div class="ornament" style="font-size:14px;letter-spacing:6px;margin-bottom:12px;">✦</div>
-  <div id="footer-text"></div>
-</footer>
+<footer><div id="footer-txt"></div></footer>
 
 <script>
-// ══════════════════════════════════════
-// CONFIG
-// ══════════════════════════════════════
-const WORKER = 'https://proud-poetry-a0c7.salherm1.workers.dev';
+/* ═══════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════ */
+const WORKER     = 'https://proud-poetry-a0c7.salherm1.workers.dev';
 const ADMIN_PASS = '123456';
+const PAGE_SIZE  = 24;
 
-// ══════════════════════════════════════
-// TRANSLATIONS
-// ══════════════════════════════════════
+/* ═══════════════════════════════════════════
+   TRANSLATIONS
+═══════════════════════════════════════════ */
 const T = {
   ca: {
-    tagline: 'Comparteix els teus moments especials amb nosaltres',
-    upTitle: 'Les teues fotos',
-    upSub: 'Fes una foto o vídeo ara mateix, o tria\'n de la galeria. Les guardem per a nosaltres sempre.',
-    btnCamera: 'Fer foto',
-    btnGallery: 'Galeria',
-    btnSubmit: 'Pujar',
-    uploading: 'Pujant',
-    of: 'de',
-    done: '¡Pujat!',
-    uploadMore: 'Pujar més fotos',
+    venue: 'Hotel Las Arenas · València',
+    cardTitle: 'Les teues fotos',
+    cardSub: 'Comparteix els moments que has viscut. Les guardem per sempre.',
+    namePlaceholder: 'El teu nom',
+    dropText: '<strong>Arrossega fotos o vídeos aquí</strong><br>o utilitza els botons de baix',
+    lblCam: 'Fer foto', lblGal: 'Galeria',
+    lblSubmit: 'Pujar',
+    commentPlaceholder: 'Afegeix un comentari (opcional)...',
+    filesSel: 'arxius seleccionats',
+    uploading: 'Pujant', of: 'de', done: 'Fet!',
     sucTitle: 'Gràcies! 💛',
-    sucText: 'Les teues fotos ja formen part del nostre record especial. Moltes gràcies per compartir-les amb nosaltres.',
+    sucBody: 'Les teues fotos ja formen part del nostre record especial. Moltes gràcies per compartir-les amb nosaltres.',
+    btnAgain: 'Pujar més fotos',
     galTitle: 'Les fotos de la boda',
     galSub: 'Tot el que heu compartit',
-    galEmpty: 'Encara no hi ha fotos. ¡Fes la primera!',
-    galLoading: 'Carregant fotos...',
+    galEmpty: 'Encara no hi ha fotos.\n¡Fes la primera!',
+    galLoading: 'Carregant...',
     loadMore: 'Veure\'n més',
     admTitle: 'Administrador',
     admLoginBtn: 'Entrar',
-    admHint: '✓ Mode administrador actiu. Prem ✕ en les fotos per eliminar-les.',
+    admHint: 'Mode admin actiu. Prem ✕ en les fotos per eliminar-les.',
     admLogout: 'Tancar sessió',
     admClose: 'Tancar',
     admErr: 'Contrasenya incorrecta',
-    filesSel: 'arxius seleccionats',
-    footer: 'Fet amb amor per a la nostra boda · N & S',
     delConfirm: 'Eliminar aquesta foto?',
-    delOk: 'Foto eliminada',
-    delErr: 'Error en eliminar',
-    errNet: 'Error de xarxa. Comprova la connexió i torna-ho a provar.',
-    errEmpty: 'Selecciona almenys una foto o vídeo',
+    errEmpty: 'Selecciona al menys una foto',
+    errNet: 'Error de xarxa. Comprova la connexió.',
+    footer: 'Fet amb amor per a la nostra boda  ·  N & S  ·  12·12·2026',
   },
   es: {
-    tagline: 'Comparte tus momentos especiales con nosotros',
-    upTitle: 'Tus fotos',
-    upSub: 'Haz una foto o vídeo ahora mismo, o elige de tu galería. Las guardamos para siempre.',
-    btnCamera: 'Cámara',
-    btnGallery: 'Galería',
-    btnSubmit: 'Subir',
-    uploading: 'Subiendo',
-    of: 'de',
-    done: '¡Subido!',
-    uploadMore: 'Subir más fotos',
+    venue: 'Hotel Las Arenas · Valencia',
+    cardTitle: 'Tus fotos',
+    cardSub: 'Comparte los momentos que has vivido. Los guardamos para siempre.',
+    namePlaceholder: 'Tu nombre',
+    dropText: '<strong>Arrastra fotos o vídeos aquí</strong><br>o usa los botones de abajo',
+    lblCam: 'Cámara', lblGal: 'Galería',
+    lblSubmit: 'Subir',
+    commentPlaceholder: 'Añade un comentario (opcional)...',
+    filesSel: 'archivos seleccionados',
+    uploading: 'Subiendo', of: 'de', done: '¡Listo!',
     sucTitle: '¡Gracias! 💛',
-    sucText: 'Tus fotos ya forman parte de nuestro recuerdo especial. Muchas gracias por compartirlas con nosotros.',
+    sucBody: 'Tus fotos ya forman parte de nuestro recuerdo especial. Muchas gracias por compartirlas con nosotros.',
+    btnAgain: 'Subir más fotos',
     galTitle: 'Las fotos de la boda',
     galSub: 'Todo lo que habéis compartido',
-    galEmpty: 'Aún no hay fotos. ¡Haz la primera!',
-    galLoading: 'Cargando fotos...',
+    galEmpty: 'Aún no hay fotos.\n¡Haz la primera!',
+    galLoading: 'Cargando...',
     loadMore: 'Ver más',
     admTitle: 'Administrador',
     admLoginBtn: 'Entrar',
-    admHint: '✓ Modo admin activo. Pulsa ✕ en las fotos para eliminarlas.',
+    admHint: 'Modo admin activo. Pulsa ✕ en las fotos para eliminarlas.',
     admLogout: 'Cerrar sesión',
     admClose: 'Cerrar',
     admErr: 'Contraseña incorrecta',
-    filesSel: 'archivos seleccionados',
-    footer: 'Hecho con amor para nuestra boda · N & S',
     delConfirm: '¿Eliminar esta foto?',
-    delOk: 'Foto eliminada',
-    delErr: 'Error al eliminar',
-    errNet: 'Error de red. Comprueba la conexión e inténtalo de nuevo.',
-    errEmpty: 'Selecciona al menos una foto o vídeo',
+    errEmpty: 'Selecciona al menos una foto',
+    errNet: 'Error de red. Comprueba la conexión.',
+    footer: 'Hecho con amor para nuestra boda  ·  N & S  ·  12·12·2026',
   },
   en: {
-    tagline: 'Share your special moments with us',
-    upTitle: 'Your photos',
-    upSub: 'Take a photo or video right now, or choose from your gallery. We\'ll keep them forever.',
-    btnCamera: 'Camera',
-    btnGallery: 'Gallery',
-    btnSubmit: 'Upload',
-    uploading: 'Uploading',
-    of: 'of',
-    done: 'Done!',
-    uploadMore: 'Upload more',
+    venue: 'Hotel Las Arenas · Valencia',
+    cardTitle: 'Your photos',
+    cardSub: 'Share the moments you\'ve lived. We\'ll keep them forever.',
+    namePlaceholder: 'Your name',
+    dropText: '<strong>Drag photos or videos here</strong><br>or use the buttons below',
+    lblCam: 'Camera', lblGal: 'Gallery',
+    lblSubmit: 'Upload',
+    commentPlaceholder: 'Add a comment (optional)...',
+    filesSel: 'files selected',
+    uploading: 'Uploading', of: 'of', done: 'Done!',
     sucTitle: 'Thank you! 💛',
-    sucText: 'Your photos are now part of our special memory. Thank you so much for sharing them with us.',
+    sucBody: 'Your photos are now part of our special memory. Thank you so much for sharing them.',
+    btnAgain: 'Upload more',
     galTitle: 'Wedding Photos',
     galSub: 'Everything you\'ve shared',
-    galEmpty: 'No photos yet. Be the first!',
-    galLoading: 'Loading photos...',
+    galEmpty: 'No photos yet.\nBe the first!',
+    galLoading: 'Loading...',
     loadMore: 'Load more',
     admTitle: 'Admin',
     admLoginBtn: 'Login',
-    admHint: '✓ Admin mode active. Tap ✕ on photos to delete them.',
+    admHint: 'Admin mode active. Tap ✕ on photos to delete them.',
     admLogout: 'Log out',
     admClose: 'Close',
     admErr: 'Wrong password',
-    filesSel: 'files selected',
-    footer: 'Made with love for our wedding · N & S',
     delConfirm: 'Delete this photo?',
-    delOk: 'Photo deleted',
-    delErr: 'Error deleting',
-    errNet: 'Network error. Check your connection and try again.',
-    errEmpty: 'Select at least one photo or video',
+    errEmpty: 'Select at least one photo',
+    errNet: 'Network error. Check your connection.',
+    footer: 'Made with love for our wedding  ·  N & S  ·  12·12·2026',
   }
 };
 
 function detectLang() {
-  const langs = navigator.languages || [navigator.language || 'es'];
-  for (const l of langs) {
-    const code = l.toLowerCase().split('-')[0];
-    if (code === 'ca' || code === 'va') return 'ca';
-    if (code === 'en') return 'en';
-    if (code === 'es') return 'es';
+  for (const l of (navigator.languages || [navigator.language || 'es'])) {
+    const c = l.toLowerCase().split('-')[0];
+    if (c === 'ca' || c === 'va') return 'ca';
+    if (c === 'en') return 'en';
+    if (c === 'es') return 'es';
   }
   return 'es';
 }
-
 const lang = detectLang();
 const t = T[lang];
 
-function applyTranslations() {
-  document.getElementById('hero-tagline').textContent = t.tagline;
-  document.getElementById('up-title').textContent = t.upTitle;
-  document.getElementById('up-sub').textContent = t.upSub;
-  document.getElementById('btn-camera-lbl').textContent = t.btnCamera;
-  document.getElementById('btn-gallery-lbl').textContent = t.btnGallery;
-  document.getElementById('btn-submit-lbl').textContent = t.btnSubmit;
-  document.getElementById('suc-title').textContent = t.sucTitle;
-  document.getElementById('suc-text').textContent = t.sucText;
-  document.getElementById('btn-again').textContent = t.uploadMore;
-  document.getElementById('gal-title').textContent = t.galTitle;
-  document.getElementById('gal-sub').textContent = t.galSub;
+function applyUI() {
+  document.getElementById('venue-line').textContent   = t.venue;
+  document.getElementById('card-title').textContent   = t.cardTitle;
+  document.getElementById('card-sub').textContent     = t.cardSub;
+  document.getElementById('name-input').placeholder   = t.namePlaceholder;
+  document.getElementById('drop-text').innerHTML      = t.dropText;
+  document.getElementById('lbl-cam').textContent      = t.lblCam;
+  document.getElementById('lbl-gal').textContent      = t.lblGal;
+  document.getElementById('lbl-submit').textContent   = t.lblSubmit;
+  document.getElementById('comment-input').placeholder = t.commentPlaceholder;
+  document.getElementById('suc-title').textContent    = t.sucTitle;
+  document.getElementById('suc-body').textContent     = t.sucBody;
+  document.getElementById('btn-again').textContent    = t.btnAgain;
+  document.getElementById('gal-title').textContent    = t.galTitle;
+  document.getElementById('gal-sub').textContent      = t.galSub;
   document.getElementById('gallery-loading').textContent = t.galLoading;
-  document.getElementById('load-more').textContent = t.loadMore;
-  document.getElementById('adm-title').textContent = t.admTitle;
+  document.getElementById('btn-load-more').textContent = t.loadMore;
+  document.getElementById('adm-title').textContent    = t.admTitle;
   document.getElementById('adm-login-btn').textContent = t.admLoginBtn;
-  document.getElementById('adm-hint').textContent = t.admHint;
+  document.getElementById('adm-hint').textContent     = t.admHint;
   document.getElementById('adm-logout-btn').textContent = t.admLogout;
   document.getElementById('adm-close-btn').textContent = t.admClose;
-  document.getElementById('footer-text').textContent = t.footer;
+  document.getElementById('footer-txt').textContent   = t.footer;
 }
 
-// ══════════════════════════════════════
-// UPLOAD
-// ══════════════════════════════════════
+/* ═══════════════════════════════════════════
+   PERSISTENT NAME
+═══════════════════════════════════════════ */
+const nameInput = document.getElementById('name-input');
+nameInput.value = localStorage.getItem('boda_name') || '';
+nameInput.addEventListener('change', () => localStorage.setItem('boda_name', nameInput.value.trim()));
+
+/* ═══════════════════════════════════════════
+   UPLOAD STATE
+═══════════════════════════════════════════ */
 let selectedFiles = [];
 
-function triggerCamera() {
-  document.getElementById('input-camera').click();
-}
-function triggerGallery() {
-  document.getElementById('input-gallery').click();
-}
+function triggerCam() { document.getElementById('input-cam').click(); }
+function triggerGal() { document.getElementById('input-gal').click(); }
 
-function handleFileSelect(files) {
-  if (!files.length) return;
-  selectedFiles = Array.from(files);
+document.getElementById('input-cam').addEventListener('change', e => addFiles(e.target.files));
+document.getElementById('input-gal').addEventListener('change', e => addFiles(e.target.files));
+
+// Drag & drop
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('click', triggerGal);
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault();
+  dz.classList.remove('drag-over');
+  addFiles(e.dataTransfer.files);
+});
+
+function addFiles(fileList) {
+  if (!fileList || !fileList.length) return;
+  selectedFiles = [...selectedFiles, ...Array.from(fileList)];
   renderPreviews();
 }
 
-document.getElementById('input-camera').addEventListener('change', e => handleFileSelect(e.target.files));
-document.getElementById('input-gallery').addEventListener('change', e => handleFileSelect(e.target.files));
+function removeFile(i) {
+  selectedFiles.splice(i, 1);
+  renderPreviews();
+}
 
 function renderPreviews() {
-  const wrap = document.getElementById('preview-wrap');
+  const strip = document.getElementById('preview-strip');
   const count = document.getElementById('preview-count');
-  const btn = document.getElementById('btn-submit');
-  wrap.innerHTML = '';
+  const btn   = document.getElementById('btn-submit');
+  const cw    = document.getElementById('comment-wrap');
+
+  strip.innerHTML = '';
   if (!selectedFiles.length) {
-    wrap.classList.remove('visible');
-    count.classList.remove('visible');
-    btn.classList.remove('visible');
+    strip.classList.remove('show');
+    count.classList.remove('show');
+    btn.classList.remove('show');
+    cw.classList.remove('show');
     return;
   }
-  selectedFiles.slice(0, 6).forEach(f => {
+
+  selectedFiles.forEach((f, i) => {
     const url = URL.createObjectURL(f);
-    const isVideo = f.type.startsWith('video/');
-    const el = isVideo ? document.createElement('video') : document.createElement('img');
-    el.src = url;
-    el.className = 'preview-thumb';
-    if (isVideo) { el.muted = true; el.playsInline = true; }
-    wrap.appendChild(el);
+    const wrap = document.createElement('div');
+    wrap.className = 'preview-thumb-wrap';
+    const isVid = f.type.startsWith('video/');
+    const media = document.createElement(isVid ? 'video' : 'img');
+    media.src = url;
+    if (isVid) { media.muted = true; media.playsInline = true; }
+    wrap.appendChild(media);
+    const rm = document.createElement('button');
+    rm.className = 'preview-thumb-remove';
+    rm.textContent = '✕';
+    rm.onclick = e => { e.stopPropagation(); removeFile(i); };
+    wrap.appendChild(rm);
+    strip.appendChild(wrap);
   });
-  wrap.classList.add('visible');
+
+  strip.classList.add('show');
   count.textContent = selectedFiles.length + ' ' + t.filesSel;
-  count.classList.add('visible');
-  btn.classList.add('visible');
-  document.getElementById('status-msg').textContent = '';
+  count.classList.add('show');
+  btn.classList.add('show');
+  cw.classList.add('show');
+  setStatus('', '');
 }
 
 async function startUpload() {
-  if (!selectedFiles.length) {
-    setStatus(t.errEmpty, 'err');
-    return;
-  }
+  if (!selectedFiles.length) { setStatus(t.errEmpty, 'err'); return; }
   const btn = document.getElementById('btn-submit');
   btn.disabled = true;
-  document.getElementById('progress-wrap').classList.add('visible');
 
-  let done = 0;
-  let errors = 0;
+  const authorName = nameInput.value.trim();
+  if (authorName) localStorage.setItem('boda_name', authorName);
+  const comment = document.getElementById('comment-input').value.trim();
+
+  document.getElementById('progress-wrap').classList.add('show');
+  let done = 0, errors = 0;
+
   for (const file of selectedFiles) {
     setProgress(done, selectedFiles.length, file.name);
     try {
-      await uploadFile(file);
+      await uploadOne(file, authorName, comment);
       done++;
-    } catch (e) {
+    } catch(e) {
       errors++;
       done++;
     }
@@ -798,26 +1020,24 @@ async function startUpload() {
     refreshGallery();
   } else {
     setStatus(t.errNet, 'err');
-    document.getElementById('progress-wrap').classList.remove('visible');
-    btn.disabled = false;
+    document.getElementById('progress-wrap').classList.remove('show');
   }
 }
 
-function uploadFile(file) {
+function uploadOne(file, author, comment) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = e => {
       const xhr = new XMLHttpRequest();
       xhr.open('POST', WORKER + '/upload');
-      xhr.setRequestHeader('X-File-Name', file.name);
-      xhr.setRequestHeader('X-File-Type', file.type || 'application/octet-stream');
+      xhr.setRequestHeader('X-File-Name',  encodeURIComponent(file.name));
+      xhr.setRequestHeader('X-File-Type',  file.type || 'application/octet-stream');
       xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-      xhr.timeout = 120000;
-      xhr.onload = () => {
-        if (xhr.status === 200) resolve();
-        else reject(new Error(xhr.responseText));
-      };
-      xhr.onerror = () => reject(new Error('network'));
+      if (author)  xhr.setRequestHeader('X-Author',  encodeURIComponent(author));
+      if (comment) xhr.setRequestHeader('X-Comment', encodeURIComponent(comment));
+      xhr.timeout = 180000;
+      xhr.onload = () => xhr.status === 200 ? resolve() : reject(new Error(xhr.status));
+      xhr.onerror   = () => reject(new Error('network'));
       xhr.ontimeout = () => reject(new Error('timeout'));
       xhr.send(e.target.result);
     };
@@ -827,130 +1047,134 @@ function uploadFile(file) {
 }
 
 function setProgress(done, total, name) {
-  const pct = total ? Math.round((done / total) * 100) : 0;
-  document.getElementById('progress-bar').style.width = pct + '%';
-  document.getElementById('progress-label').textContent =
-    done < total
-      ? t.uploading + ' ' + (done + 1) + ' ' + t.of + ' ' + total + ' — ' + name
-      : t.done;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = done < total
+    ? t.uploading + ' ' + (done + 1) + ' ' + t.of + ' ' + total
+    : t.done;
 }
 
-function setStatus(msg, type) {
-  const el = document.getElementById('status-msg');
+function setStatus(msg, cls) {
+  const el = document.getElementById('status-line');
   el.textContent = msg;
-  el.className = 'status-msg' + (type ? ' ' + type : '');
+  el.className = 'status-line' + (cls ? ' ' + cls : '');
 }
 
 function showSuccess() {
   document.getElementById('upload-card').style.display = 'none';
-  document.getElementById('success-screen').classList.add('visible');
+  document.getElementById('success-card').classList.add('show');
 }
 
 function resetUpload() {
   selectedFiles = [];
-  document.getElementById('input-camera').value = '';
-  document.getElementById('input-gallery').value = '';
-  document.getElementById('preview-wrap').classList.remove('visible');
-  document.getElementById('preview-wrap').innerHTML = '';
-  document.getElementById('preview-count').classList.remove('visible');
-  document.getElementById('btn-submit').classList.remove('visible');
-  document.getElementById('progress-wrap').classList.remove('visible');
-  document.getElementById('progress-bar').style.width = '0%';
-  document.getElementById('status-msg').textContent = '';
+  ['input-cam','input-gal'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('preview-strip').innerHTML = '';
+  document.getElementById('preview-strip').classList.remove('show');
+  document.getElementById('preview-count').classList.remove('show');
+  document.getElementById('btn-submit').classList.remove('show');
+  document.getElementById('comment-wrap').classList.remove('show');
+  document.getElementById('comment-input').value = '';
+  document.getElementById('progress-wrap').classList.remove('show');
+  document.getElementById('progress-fill').style.width = '0%';
   document.getElementById('upload-card').style.display = 'block';
-  document.getElementById('success-screen').classList.remove('visible');
+  document.getElementById('success-card').classList.remove('show');
+  setStatus('', '');
 }
 
-// ══════════════════════════════════════
-// GALLERY
-// ══════════════════════════════════════
-let galleryKeys = [];
-let galleryPage = 0;
-const PAGE_SIZE = 18;
+/* ═══════════════════════════════════════════
+   GALLERY
+═══════════════════════════════════════════ */
+// Each entry: { key, author, comment, isVideo }
+let galleryItems = [];
+let galleryPage  = 0;
 
 async function loadGallery() {
   try {
     const res = await fetch(WORKER + '/list');
-    if (!res.ok) throw new Error('list failed');
+    if (!res.ok) throw new Error();
     const data = await res.json();
-    galleryKeys = (data.keys || []).reverse(); // newest first
+    // Parse metadata embedded in key: key format: fotos-boda/TIMESTAMP_AUTHOR_COMMENT_filename.ext
+    // We'll receive { keys, meta } from the worker
+    const keys = (data.keys || []).reverse();
+    const meta  = data.meta || {};
+    galleryItems = keys.map(k => ({
+      key:     k,
+      author:  meta[k] ? decodeURIComponent(meta[k].author || '') : '',
+      comment: meta[k] ? decodeURIComponent(meta[k].comment || '') : '',
+      isVideo: /\.(mp4|mov|avi|webm|mkv|m4v)$/i.test(k)
+    }));
     galleryPage = 0;
-    renderGalleryPage(true);
-  } catch (e) {
+    renderPage(true);
+  } catch(e) {
     document.getElementById('gallery-loading').textContent = '';
   }
 }
 
-function renderGalleryPage(reset) {
+function renderPage(reset) {
   const grid = document.getElementById('gallery-grid');
   if (reset) grid.innerHTML = '';
 
   const start = galleryPage * PAGE_SIZE;
-  const end = Math.min(start + PAGE_SIZE, galleryKeys.length);
-  const slice = galleryKeys.slice(start, end);
+  const end   = Math.min(start + PAGE_SIZE, galleryItems.length);
 
-  if (galleryKeys.length === 0) {
-    grid.innerHTML = `<div class="gallery-empty">${t.galEmpty}</div>`;
-    document.getElementById('load-more').style.display = 'none';
+  if (galleryItems.length === 0) {
+    grid.innerHTML = `<div class="gallery-empty" style="white-space:pre-line">${t.galEmpty}</div>`;
+    document.getElementById('btn-load-more').style.display = 'none';
     return;
   }
 
-  slice.forEach(key => {
-    const item = buildGalleryItem(key);
-    grid.appendChild(item);
-  });
-
+  for (let i = start; i < end; i++) {
+    grid.appendChild(buildItem(galleryItems[i], i));
+  }
   galleryPage++;
-  const hasMore = galleryPage * PAGE_SIZE < galleryKeys.length;
-  document.getElementById('load-more').style.display = hasMore ? 'block' : 'none';
+
+  const hasMore = galleryPage * PAGE_SIZE < galleryItems.length;
+  document.getElementById('btn-load-more').style.display = hasMore ? 'block' : 'none';
   document.getElementById('gallery-loading').style.display = 'none';
 }
 
-function buildGalleryItem(key) {
-  const isVideo = /\.(mp4|mov|avi|webm|mkv|m4v)$/i.test(key);
-  const url = WORKER + '/file?key=' + encodeURIComponent(key);
-  const name = key.split('/').pop().replace(/^\d+_/, '');
+function buildItem(item, idx) {
+  const url = WORKER + '/file?key=' + encodeURIComponent(item.key);
+  const name = item.key.split('/').pop().replace(/^\d+_/, '').replace(/_/g, ' ');
 
   const wrap = document.createElement('div');
   wrap.className = 'gallery-item';
-  wrap.dataset.key = key;
+  wrap.dataset.idx = idx;
 
-  if (isVideo) {
+  if (item.isVideo) {
     const vid = document.createElement('video');
     vid.src = url;
-    vid.muted = true;
-    vid.playsInline = true;
-    vid.preload = 'metadata';
+    vid.muted = true; vid.playsInline = true; vid.preload = 'metadata';
     wrap.appendChild(vid);
     const badge = document.createElement('div');
-    badge.className = 'video-badge';
-    badge.textContent = '▶';
+    badge.className = 'video-badge'; badge.textContent = '▶ video';
     wrap.appendChild(badge);
   } else {
     const img = document.createElement('img');
-    img.src = url;
-    img.alt = name;
-    img.loading = 'lazy';
+    img.src = url; img.alt = name; img.loading = 'lazy';
     wrap.appendChild(img);
   }
 
-  // Delete button
-  const delBtn = document.createElement('button');
-  delBtn.className = 'del-btn';
-  delBtn.textContent = '✕';
-  delBtn.onclick = e => {
-    e.stopPropagation();
-    deletePhoto(key, wrap);
-  };
-  wrap.appendChild(delBtn);
+  // Overlay
+  if (item.author || item.comment) {
+    const ov = document.createElement('div');
+    ov.className = 'gallery-overlay';
+    if (item.author)  ov.innerHTML += `<div class="overlay-author">📷 ${item.author}</div>`;
+    if (item.comment) ov.innerHTML += `<div class="overlay-comment">${item.comment}</div>`;
+    wrap.appendChild(ov);
+  }
 
-  wrap.addEventListener('click', () => openLightbox(url, name, isVideo));
+  // Delete btn
+  const del = document.createElement('button');
+  del.className = 'del-btn'; del.textContent = '✕';
+  del.onclick = e => { e.stopPropagation(); deleteItem(item.key, wrap, idx); };
+  wrap.appendChild(del);
+
+  wrap.addEventListener('click', () => lbOpen(idx));
   return wrap;
 }
 
-function loadMore() {
-  renderGalleryPage(false);
-}
+function loadMore() { renderPage(false); }
 
 function refreshGallery() {
   document.getElementById('gallery-loading').style.display = 'block';
@@ -958,79 +1182,81 @@ function refreshGallery() {
   loadGallery();
 }
 
-// ══════════════════════════════════════
-// LIGHTBOX
-// ══════════════════════════════════════
-function openLightbox(url, name, isVideo) {
-  const content = document.getElementById('lightbox-content');
-  content.innerHTML = '';
-  if (isVideo) {
-    const vid = document.createElement('video');
-    vid.src = url;
-    vid.controls = true;
-    vid.autoplay = true;
-    vid.playsInline = true;
-    content.appendChild(vid);
-  } else {
-    const img = document.createElement('img');
-    img.src = url;
-    content.appendChild(img);
-  }
-  document.getElementById('lightbox-name').textContent = name;
-  document.getElementById('lightbox').classList.add('open');
+/* ═══════════════════════════════════════════
+   LIGHTBOX
+═══════════════════════════════════════════ */
+let lbIdx = 0;
+
+function lbOpen(idx) {
+  lbIdx = idx;
+  lbRender();
+  document.getElementById('lb').classList.add('open');
   document.body.style.overflow = 'hidden';
 }
 
-function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-  document.getElementById('lightbox-content').innerHTML = '';
+function lbClose() {
+  document.getElementById('lb').classList.remove('open');
+  document.getElementById('lb-media-wrap').innerHTML = '';
   document.body.style.overflow = '';
 }
 
-document.getElementById('lightbox').addEventListener('click', e => {
-  if (e.target === document.getElementById('lightbox')) closeLightbox();
+function lbNav(dir) {
+  lbIdx = Math.max(0, Math.min(galleryItems.length - 1, lbIdx + dir));
+  lbRender();
+}
+
+function lbRender() {
+  const item = galleryItems[lbIdx];
+  if (!item) return;
+  const url  = WORKER + '/file?key=' + encodeURIComponent(item.key);
+  const wrap = document.getElementById('lb-media-wrap');
+  wrap.innerHTML = '';
+
+  if (item.isVideo) {
+    const vid = document.createElement('video');
+    vid.src = url; vid.controls = true; vid.autoplay = true;
+    vid.playsInline = true; vid.className = 'lb-media';
+    wrap.appendChild(vid);
+  } else {
+    const img = document.createElement('img');
+    img.src = url; img.className = 'lb-media';
+    wrap.appendChild(img);
+  }
+
+  document.getElementById('lb-author').textContent  = item.author  ? '📷 ' + item.author : '';
+  document.getElementById('lb-comment').textContent = item.comment || '';
+  document.getElementById('lb-counter').textContent = (lbIdx + 1) + ' / ' + galleryItems.length;
+  document.getElementById('lb-prev').disabled = lbIdx === 0;
+  document.getElementById('lb-next').disabled = lbIdx === galleryItems.length - 1;
+}
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (!document.getElementById('lb').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft')  lbNav(-1);
+  if (e.key === 'ArrowRight') lbNav(1);
+  if (e.key === 'Escape')     lbClose();
 });
 
-// ══════════════════════════════════════
-// ADMIN
-// ══════════════════════════════════════
-let isAdmin = false;
+// Touch swipe
+let touchX = null;
+document.getElementById('lb').addEventListener('touchstart', e => { touchX = e.touches[0].clientX; }, { passive: true });
+document.getElementById('lb').addEventListener('touchend', e => {
+  if (touchX === null) return;
+  const dx = e.changedTouches[0].clientX - touchX;
+  if (Math.abs(dx) > 50) lbNav(dx < 0 ? 1 : -1);
+  touchX = null;
+});
 
-function openAdmin() {
-  document.getElementById('admin-panel').classList.add('open');
-  if (isAdmin) {
-    document.getElementById('adm-login-form').style.display = 'none';
-    document.getElementById('adm-logged').style.display = 'block';
-  } else {
-    document.getElementById('adm-login-form').style.display = 'block';
-    document.getElementById('adm-logged').style.display = 'none';
-  }
-}
+// Close on bg click
+document.getElementById('lb').addEventListener('click', e => {
+  if (e.target === document.getElementById('lb')) lbClose();
+});
 
-function closeAdmin() {
-  document.getElementById('admin-panel').classList.remove('open');
-}
-
-function adminLogin() {
-  const pass = document.getElementById('adm-pass').value;
-  if (pass === ADMIN_PASS) {
-    isAdmin = true;
-    document.body.classList.add('admin-mode');
-    document.getElementById('adm-login-form').style.display = 'none';
-    document.getElementById('adm-logged').style.display = 'block';
-  } else {
-    document.getElementById('adm-err').textContent = t.admErr;
-  }
-}
-
-function adminLogout() {
-  isAdmin = false;
-  document.body.classList.remove('admin-mode');
-  document.getElementById('adm-pass').value = '';
-  closeAdmin();
-}
-
-async function deletePhoto(key, element) {
+/* ═══════════════════════════════════════════
+   DELETE
+═══════════════════════════════════════════ */
+async function deleteItem(key, el, idx) {
   if (!confirm(t.delConfirm)) return;
   try {
     const res = await fetch(WORKER + '/delete', {
@@ -1039,33 +1265,63 @@ async function deletePhoto(key, element) {
       body: JSON.stringify({ key })
     });
     if (res.ok) {
-      element.remove();
-      galleryKeys = galleryKeys.filter(k => k !== key);
-      if (galleryKeys.length === 0) {
-        document.getElementById('gallery-grid').innerHTML = `<div class="gallery-empty">${t.galEmpty}</div>`;
-      }
-    } else {
-      alert(t.delErr);
+      el.remove();
+      galleryItems.splice(idx, 1);
+      // Re-index remaining items
+      document.querySelectorAll('.gallery-item').forEach((el, i) => el.dataset.idx = i);
+      if (galleryItems.length === 0)
+        document.getElementById('gallery-grid').innerHTML =
+          `<div class="gallery-empty" style="white-space:pre-line">${t.galEmpty}</div>`;
     }
-  } catch (e) {
-    alert(t.delErr);
-  }
+  } catch(e) {}
 }
 
-// Close admin panel on background tap
-document.getElementById('admin-panel').addEventListener('click', e => {
-  if (e.target === document.getElementById('admin-panel')) closeAdmin();
-});
+/* ═══════════════════════════════════════════
+   ADMIN
+═══════════════════════════════════════════ */
+let isAdmin = false;
 
-// Enter key on password field
+function openAdmin() {
+  document.getElementById('admin-bg').classList.add('open');
+  if (isAdmin) {
+    document.getElementById('adm-login').style.display  = 'none';
+    document.getElementById('adm-logged').style.display = 'block';
+  } else {
+    document.getElementById('adm-login').style.display  = 'block';
+    document.getElementById('adm-logged').style.display = 'none';
+  }
+}
+function closeAdmin() { document.getElementById('admin-bg').classList.remove('open'); }
+
+function adminLogin() {
+  if (document.getElementById('adm-pass').value === ADMIN_PASS) {
+    isAdmin = true;
+    document.body.classList.add('admin-mode');
+    document.getElementById('adm-login').style.display  = 'none';
+    document.getElementById('adm-logged').style.display = 'block';
+    document.getElementById('adm-err').textContent = '';
+  } else {
+    document.getElementById('adm-err').textContent = t.admErr;
+  }
+}
+function adminLogout() {
+  isAdmin = false;
+  document.body.classList.remove('admin-mode');
+  document.getElementById('adm-pass').value = '';
+  closeAdmin();
+}
+
+document.getElementById('admin-bg').addEventListener('click', e => {
+  if (e.target === document.getElementById('admin-bg')) closeAdmin();
+});
 document.getElementById('adm-pass').addEventListener('keydown', e => {
   if (e.key === 'Enter') adminLogin();
 });
 
-// ══════════════════════════════════════
-// INIT
-// ══════════════════════════════════════
-applyTranslations();
+/* ═══════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════ */
+applyUI();
 loadGallery();
 </script>
 </body>

@@ -1485,48 +1485,114 @@ function startUpload() {
       return;
     }
     var file = selectedFiles[done];
-    setProgress(done, total, file.name);
+    setProgress(done, total, file.name, 0);
     uploadOne(file, authorName, comment, function(err, key) {
       if (!err && key) newlyUploadedKeys.push({ key: key, author: authorName, comment: comment });
       else if (err) errors++;
       done++;
       next();
+    }, function(pct) {
+      // Progreso real del archivo actual dentro del total
+      setProgress(done, total, file.name, pct);
     });
   }
   next();
 }
 
-function uploadOne(file, author, comment, cb) {
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    var xhr = new XMLHttpRequest();
-    xhr.open('POST', WORKER + '/upload');
-    xhr.setRequestHeader('X-File-Name', encodeURIComponent(file.name));
-    xhr.setRequestHeader('X-File-Type', file.type || 'application/octet-stream');
-    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-    if (author)  xhr.setRequestHeader('X-Author',  encodeURIComponent(author));
-    if (comment) xhr.setRequestHeader('X-Comment', encodeURIComponent(comment));
-    xhr.timeout = 180000;
-    xhr.onload = function() {
-      if (xhr.status === 200) {
-        try {
-          var resp = JSON.parse(xhr.responseText);
-          cb(null, resp.key || null);
-        } catch(e) { cb(null, null); }
-      } else { cb(new Error(xhr.status)); }
+/* ═══════════════════════════════════════════════════════════════════
+   uploadOne — Presigned URL (browser → R2 directo)
+   ─ El Worker solo genera la URL firmada (< 2 ms CPU, sin pasar el
+     archivo por él). El browser sube el archivo directo a R2.
+   ─ Reintentos automáticos con backoff exponencial (máx 3 intentos).
+   ─ onProgress(0-100) para la barra de progreso real.
+   ═══════════════════════════════════════════════════════════════════ */
+function uploadOne(file, author, comment, cb, onProgress) {
+  var MAX_RETRIES  = 3;
+  var RETRY_DELAYS = [1000, 2000, 4000]; // ms entre reintentos
+  var attempt      = 0;
+
+  function tryUpload() {
+    attempt++;
+
+    // ── 1. Pedir Presigned URL al Worker ─────────────────────────
+    var presignUrl = WORKER + '/presign'
+      + '?name='    + encodeURIComponent(file.name)
+      + '&type='    + encodeURIComponent(file.type || 'application/octet-stream')
+      + (author  ? '&author='  + encodeURIComponent(author)  : '')
+      + (comment ? '&comment=' + encodeURIComponent(comment) : '');
+
+    var pxhr = new XMLHttpRequest();
+    pxhr.open('GET', presignUrl);
+    pxhr.timeout = 15000; // 15 s para obtener la URL
+    pxhr.onload = function() {
+      if (pxhr.status !== 200) { return handleError('presign-' + pxhr.status); }
+      var resp;
+      try { resp = JSON.parse(pxhr.responseText); } catch(e) { return handleError('presign-parse'); }
+      if (!resp.ok || !resp.url) { return handleError('presign-nok'); }
+
+      // ── 2. PUT directo a R2 con la Presigned URL ───────────────
+      var uxhr = new XMLHttpRequest();
+      uxhr.open('PUT', resp.url);
+
+      // Content-Type (necesario para que R2 no ponga octet-stream)
+      uxhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+      // Headers de metadata que R2 requiere firmados
+      if (resp.metaHeaders) {
+        Object.keys(resp.metaHeaders).forEach(function(h) {
+          uxhr.setRequestHeader(h, resp.metaHeaders[h]);
+        });
+      }
+
+      // Timeout generoso para vídeos grandes (10 min)
+      uxhr.timeout = 600000;
+
+      // Progreso real (upload)
+      if (onProgress) {
+        uxhr.upload.onprogress = function(e) {
+          if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100));
+        };
+      }
+
+      uxhr.onload = function() {
+        // R2 devuelve 200 en PUT presignado exitoso
+        if (uxhr.status === 200 || uxhr.status === 204) {
+          if (onProgress) onProgress(100);
+          cb(null, resp.key);
+        } else {
+          handleError('r2-put-' + uxhr.status);
+        }
+      };
+      uxhr.onerror   = function() { handleError('r2-network'); };
+      uxhr.ontimeout = function() { handleError('r2-timeout'); };
+      uxhr.send(file); // enviamos el File directamente — sin FileReader
     };
-    xhr.onerror = xhr.ontimeout = function() { cb(new Error('network')); };
-    xhr.send(e.target.result);
-  };
-  reader.onerror = function() { cb(new Error('read')); };
-  reader.readAsArrayBuffer(file);
+    pxhr.onerror   = function() { handleError('presign-network'); };
+    pxhr.ontimeout = function() { handleError('presign-timeout'); };
+    pxhr.send();
+  }
+
+  function handleError(reason) {
+    if (attempt < MAX_RETRIES) {
+      var delay = RETRY_DELAYS[attempt - 1] || 4000;
+      console.warn('[upload] intento ' + attempt + ' fallido (' + reason + '), reintentando en ' + delay + 'ms...');
+      setTimeout(tryUpload, delay);
+    } else {
+      console.error('[upload] 3 intentos fallidos. Último error: ' + reason);
+      cb(new Error(reason));
+    }
+  }
+
+  tryUpload();
 }
 
-function setProgress(done, total, name) {
-  var pct = total ? Math.round(done / total * 100) : 0;
-  document.getElementById('progress-fill').style.width = pct + '%';
+function setProgress(done, total, name, filePct) {
+  // Progreso global: archivos completados + porcentaje del actual
+  filePct = filePct || 0;
+  var globalPct = total ? Math.round(((done + filePct / 100) / total) * 100) : 0;
+  document.getElementById('progress-fill').style.width = globalPct + '%';
   document.getElementById('progress-label').textContent = done < total
-    ? t.uploading + ' ' + (done + 1) + ' ' + t.of + ' ' + total
+    ? t.uploading + ' ' + (done + 1) + ' ' + t.of + ' ' + total + ' (' + filePct + '%)'
     : t.done;
 }
 

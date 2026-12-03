@@ -39,1123 +39,192 @@
 <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260'%3E%3Crect width='260' height='260' fill='%23faf7f2' rx='52'/%3E%3Cg transform='translate(130,130)'%3E%3Cellipse cx='0' cy='0' rx='54' ry='60' fill='none' stroke='%23c9a96e' stroke-width='3'/%3E%3Ctext x='-10' y='15' text-anchor='middle' font-family='Palatino,serif' font-size='62' fill='%232a2118' font-style='italic'%3EN%3C/text%3E%3Ctext x='12' y='15' text-anchor='middle' font-family='Palatino,serif' font-size='62' fill='%23c9a96e' font-style='italic'%3ES%3C/text%3E%3C/g%3E%3C/svg%3E">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
+
 <style>
-/* ═══════════════════════════════════════════
-   DESIGN TOKENS
-   Paleta inspirada en el cartel: crema, verde
-   bosque, dorado cálido — elegante y natural
-═══════════════════════════════════════════ */
 :root {
-  /* Cream / warm base */
-  --cream:        #f5f0e8;
-  --cream2:       #ede6d6;
-  --cream3:       #e4d9c4;
-  --warm-white:   #faf7f2;
+  --cream:#f5f0e8; --cream2:#ede6d6; --cream3:#e4d9c4; --warm-white:#faf7f2;
+  --forest:#2d4a3e; --forest-mid:#3d6356; --forest-light:#5a8a76;
+  --gold:#c9a84c; --gold-dim:#a8873a; --gold-light:#e8d5a3; --gold-pale:#f2e9d0;
+  --text-dark:#1e2a24; --text-mid:#4a5e55; --text-muted:#7d918a;
+  --ok:#3a8c5a; --err:#c0392b;
+  --shadow-sm:0 2px 12px rgba(45,74,62,.08);
+  --shadow-md:0 8px 32px rgba(45,74,62,.13);
+  --shadow-lg:0 20px 60px rgba(45,74,62,.18);
+  --transition:.22s cubic-bezier(.4,0,.2,1);
+  --radius-sm:10px; --radius-md:16px; --radius-lg:24px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{background:var(--cream);color:var(--text-dark);font-family:'Jost',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;font-weight:300;min-height:100vh;overflow-x:hidden;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+img,video{display:block;max-width:100%}
+button{cursor:pointer;font-family:inherit;border:none;background:none;color:inherit;-webkit-tap-highlight-color:transparent}
+input,textarea{font-family:inherit;font-size:16px}  /* 16px evita el zoom automático de iOS */
+[hidden]{display:none!important}
+body::before{content:'';position:fixed;inset:0;top:0;left:0;right:0;bottom:0;background-image:radial-gradient(circle,rgba(45,74,62,.04) 1px,transparent 1px);background-size:28px 28px;pointer-events:none;z-index:0}
 
-  /* Forest green accents */
-  --forest:       #2d4a3e;
-  --forest-mid:   #3d6356;
-  --forest-light: #5a8a76;
+/* HERO */
+.hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 18px 40px;padding-top:calc(48px + env(safe-area-inset-top,0px));text-align:center;
+  background:radial-gradient(ellipse 100% 60% at 50% -5%,rgba(201,168,76,.12) 0%,transparent 65%),radial-gradient(ellipse 60% 40% at 10% 90%,rgba(45,74,62,.07) 0%,transparent 60%),var(--warm-white)}
+.hero-sprig{position:absolute;pointer-events:none;opacity:.18;font-size:44px;user-select:none;-webkit-user-select:none}
+.hero-sprig-tl{top:28px;left:18px;transform:rotate(-20deg)}
+.hero-sprig-tr{top:28px;right:18px;transform:rotate(20deg) scaleX(-1)}
+.hero-logo{margin-bottom:16px;filter:drop-shadow(0 4px 16px rgba(201,169,110,.18))}
+.hero-logo svg{width:190px;height:190px}
+@media (max-width:400px){.hero-logo svg{width:160px;height:160px}}
+.hero-rule{width:60px;height:1px;background:linear-gradient(to right,transparent,var(--gold),transparent);margin:0 auto 28px}
 
-  /* Gold */
-  --gold:         #c9a84c;
-  --gold-dim:     #a8873a;
-  --gold-light:   #e8d5a3;
-  --gold-pale:    #f2e9d0;
+/* UPLOAD CARD */
+.upload-card,.success-card{width:100%;max-width:440px;background:#fff;border:1px solid rgba(201,168,76,.22);border-radius:var(--radius-lg);padding:28px 22px 22px;box-shadow:var(--shadow-md);position:relative;z-index:1;text-align:left}
+.card-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:400;color:var(--forest);margin-bottom:4px;text-align:center}
+.card-sub{font-size:14px;color:var(--text-muted);line-height:1.55;margin-bottom:20px;text-align:center}
+.field{display:flex;align-items:center;gap:8px;margin-bottom:14px;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--radius-sm);padding:10px 14px;transition:border-color var(--transition)}
+.field:focus-within{border-color:var(--gold)}
+.field svg{flex-shrink:0;color:var(--text-muted)}
+.field input{flex:1;min-width:0;background:none;border:none;color:var(--text-dark);font-weight:300;outline:none}
+.field input::placeholder,.comment-input::placeholder{color:var(--text-muted)}
+.drop-zone{border:1.5px dashed rgba(45,74,62,.22);border-radius:var(--radius-sm);padding:22px 16px;text-align:center;margin-bottom:12px;transition:border-color var(--transition),background var(--transition);cursor:pointer}
+.drop-zone.drag-over{border-color:var(--forest);background:rgba(45,74,62,.04)}
+.drop-zone-text{font-size:13px;color:var(--text-muted);line-height:1.55}
+.drop-zone-text strong{color:var(--forest);font-weight:500}
+@media (hover:none),(pointer:coarse){.drop-zone{display:none}}
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.btn-pick{padding:14px 8px;border-radius:var(--radius-sm);font-size:14px;font-weight:400;display:flex;flex-direction:column;align-items:center;gap:4px;transition:transform var(--transition),opacity var(--transition)}
+.btn-pick:active{transform:scale(.96);opacity:.85}
+.btn-pick:disabled{opacity:.45}
+.btn-pick-cam{background:var(--forest);color:#fff}
+.btn-pick-gal{background:var(--cream);color:var(--forest);border:1.5px solid var(--cream3)}
+.btn-pick .ico{font-size:22px;line-height:1}
 
-  /* Text */
-  --text-dark:    #1e2a24;
-  --text-mid:     #4a5e55;
-  --text-muted:   #8a9e96;
+/* Previews */
+.preview-strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(62px,1fr));gap:6px;margin-bottom:8px}
+.pv{position:relative;border-radius:8px;overflow:hidden;background:var(--cream2);border:1.5px solid var(--cream3)}
+.pv::before{content:'';display:block;padding-top:100%}
+.pv > img{position:absolute;inset:0;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.pv-ph{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;color:var(--forest-mid);padding:4px}
+.pv-ph small{font-size:9px;color:var(--text-muted);margin-top:2px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pv-badge{position:absolute;left:4px;bottom:4px;background:rgba(45,74,62,.75);color:#fff;font-size:9px;border-radius:10px;padding:1px 5px}
+.pv-rm{position:absolute;top:3px;right:3px;width:22px;height:22px;background:rgba(0,0,0,.55);border-radius:50%;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center}
+.pv-bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.6)}
+.pv-bar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.pv-state{position:absolute;inset:0;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.55)}
+.pv.done .pv-state{background:rgba(58,140,90,.35);color:#fff}
+.pv.error{border-color:var(--err)}
+.pv.error .pv-state{background:rgba(192,57,43,.35);color:#fff}
+.preview-count{font-size:12px;color:var(--text-muted);margin-bottom:10px;text-align:center}
+.comment-input{width:100%;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-dark);resize:none;outline:none;transition:border-color var(--transition);line-height:1.45;margin-bottom:12px;display:block}
+.comment-input:focus{border-color:var(--gold)}
 
-  /* Utility */
-  --shadow-sm: 0 2px 12px rgba(45,74,62,.08);
-  --shadow-md: 0 8px 32px rgba(45,74,62,.13);
-  --shadow-lg: 0 20px 60px rgba(45,74,62,.18);
-  --transition: 0.22s cubic-bezier(.4,0,.2,1);
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-}
+.progress-wrap{margin-bottom:12px}
+.progress-track{height:6px;background:var(--cream2);border-radius:100px;overflow:hidden;margin-bottom:7px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--forest),var(--gold));border-radius:100px;width:0;transition:width .35s ease}
+.progress-label{font-size:12px;color:var(--text-mid);text-align:center}
+.progress-warn{font-size:11.5px;color:var(--text-muted);text-align:center;margin-top:4px}
+.btn-submit{width:100%;padding:15px;background:var(--forest);color:#fff;border-radius:var(--radius-sm);font-size:16px;font-weight:400;letter-spacing:.03em;display:flex;align-items:center;justify-content:center;gap:8px;transition:transform var(--transition),opacity var(--transition),background var(--transition)}
+.btn-submit:disabled{opacity:.5}
+.btn-submit:not(:disabled):active{transform:scale(.97)}
+.status-line{font-size:13px;color:var(--text-muted);text-align:center;margin-top:10px;min-height:18px;line-height:1.45;white-space:pre-line}
+.status-line.ok{color:var(--ok)}
+.status-line.err{color:var(--err)}
+.privacy-note{margin-top:14px;padding:10px 13px;background:rgba(201,168,76,.10);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:12px;line-height:1.6;color:var(--text-mid)}
 
-/* ═══════════════════════════════════════════
-   RESET & BASE
-═══════════════════════════════════════════ */
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
+.success-card{text-align:center;padding:40px 26px}
+.success-emoji{font-size:50px;margin-bottom:14px}
+.success-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px;font-weight:400;color:var(--forest);margin-bottom:10px}
+.success-body{font-size:14px;color:var(--text-muted);line-height:1.65;margin-bottom:24px}
+.btn-again{padding:13px 28px;border:1.5px solid var(--forest);border-radius:var(--radius-sm);color:var(--forest);font-size:15px}
+.btn-again:active{background:var(--forest);color:#fff}
 
-body {
-  background: var(--cream);
-  color: var(--text-dark);
-  font-family: 'Jost', sans-serif;
-  font-weight: 300;
-  min-height: 100vh;
-  overflow-x: hidden;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
+.section-divider{display:flex;align-items:center;gap:16px;width:100%;max-width:440px;margin-top:44px}
+.section-divider::before,.section-divider::after{content:'';flex:1;height:1px;background:linear-gradient(to right,transparent,rgba(45,74,62,.18),transparent)}
+.divider-leaf{font-size:18px;opacity:.4}
 
-img, video { display: block; }
-button { cursor: pointer; font-family: inherit; border: none; background: none; }
-input, textarea { font-family: inherit; }
+/* GALLERY */
+.gallery-section{position:relative;z-index:1;padding:40px 10px 90px;max-width:980px;margin:0 auto}
+.section-header{text-align:center;margin-bottom:22px}
+.section-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:34px;font-weight:400;color:var(--forest);margin-bottom:4px}
+.section-sub{font-size:13px;color:var(--text-muted);letter-spacing:.03em}
+.new-photos-bar{position:sticky;top:10px;z-index:5;display:flex;align-items:center;justify-content:center;gap:8px;background:var(--forest);color:#fff;font-size:14px;padding:11px 18px;border-radius:100px;margin:0 auto 14px;max-width:320px;box-shadow:var(--shadow-md);animation:slideDown .3s ease}
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:4px}
+@media (min-width:700px){.gallery-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}}
+.g-item{position:relative;overflow:hidden;border-radius:4px;background:var(--cream2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.g-item::before{content:'';display:block;padding-top:100%}
+.g-item > img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .35s}
+.g-item > img.loaded{opacity:1}
+.g-ph{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--forest-mid);opacity:.55}
+.g-play{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(30,42,36,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding-left:2px;pointer-events:none}
+.g-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;background:linear-gradient(to top,rgba(30,42,36,.65),transparent);color:#fff;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.g-item.new-item{animation:fadeIn .5s ease both}
+@keyframes fadeIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
+.del-btn{display:none;position:absolute;top:4px;right:4px;width:28px;height:28px;background:rgba(192,57,43,.9);border-radius:50%;color:#fff;font-size:13px;align-items:center;justify-content:center;z-index:3}
+body.admin-mode .del-btn{display:flex}
+.gallery-msg{grid-column:1/-1;text-align:center;padding:50px 20px;color:var(--text-muted);font-size:14px;line-height:1.7;white-space:pre-line}
+.gal-spinner{text-align:center;padding:18px 0 8px;color:var(--forest);font-size:20px;letter-spacing:4px}
+@keyframes blink{0%,80%,100%{opacity:.15}40%{opacity:1}}
+.gal-spinner span{animation:blink 1.2s infinite both}
+.gal-spinner span:nth-child(2){animation-delay:.2s}
+.gal-spinner span:nth-child(3){animation-delay:.4s}
+.gal-end{text-align:center;padding:20px 0 8px;font-size:11px;color:var(--text-muted);letter-spacing:.15em}
+.btn-load-more{display:block;margin:20px auto 0;padding:12px 26px;border:1.5px solid rgba(45,74,62,.25);border-radius:var(--radius-sm);color:var(--forest);font-size:14px}
 
-/* ═══════════════════════════════════════════
-   BACKGROUND TEXTURE (subtle dots)
-═══════════════════════════════════════════ */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  background-image: radial-gradient(circle, rgba(45,74,62,.04) 1px, transparent 1px);
-  background-size: 28px 28px;
-  pointer-events: none;
-  z-index: 0;
-}
+/* LIGHTBOX */
+.lb{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(10,15,12,.96);z-index:1000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:56px 0 calc(16px + env(safe-area-inset-bottom,0px));animation:lbIn .2s ease;touch-action:pan-y}
+@keyframes lbIn{from{opacity:0}to{opacity:1}}
+.lb-media-wrap{position:relative;display:flex;align-items:center;justify-content:center;width:100%;max-width:min(96vw,1000px);flex:1;min-height:0}
+.lb-media{max-width:100%;max-height:100%;object-fit:contain;border-radius:6px;background:#000}
+img.lb-media{background:transparent}
+.lb-loading{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);color:rgba(255,255,255,.6);font-size:12px}
+.lb-notice{color:rgba(245,240,232,.85);font-size:13px;text-align:center;margin-top:10px;padding:0 20px;line-height:1.5}
+.lb-info{margin-top:12px;text-align:center;padding:0 24px;max-width:600px}
+.lb-author{font-size:14px;color:var(--gold-light)}
+.lb-comment{font-size:13px;color:rgba(245,240,232,.75);margin-top:4px;white-space:pre-line;word-wrap:break-word}
+.lb-actions{display:flex;gap:10px;justify-content:center;margin-top:10px;flex-wrap:wrap}
+.lb-actions a,.lb-actions button{color:rgba(245,240,232,.8);font-size:12.5px;border:1px solid rgba(245,240,232,.25);border-radius:100px;padding:6px 14px;text-decoration:none}
+.lb-actions .lb-del{color:#ffb4a8;border-color:rgba(255,120,100,.45)}
+.lb-counter{font-size:11px;color:rgba(245,240,232,.4);margin-top:8px;letter-spacing:.08em}
+.lb-close{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));right:14px;width:42px;height:42px;background:rgba(255,255,255,.12);border-radius:50%;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;z-index:10}
+.lb-nav{position:fixed;top:50%;margin-top:-23px;width:46px;height:46px;background:rgba(255,255,255,.1);border-radius:50%;color:#fff;font-size:24px;display:flex;align-items:center;justify-content:center;z-index:10}
+.lb-prev{left:8px}.lb-next{right:8px}
+.lb-nav:disabled{opacity:.15}
+@media (hover:none){.lb-nav{background:rgba(255,255,255,.06)}}
 
-/* ═══════════════════════════════════════════
-   HERO — claro, aéreo, elegante
-═══════════════════════════════════════════ */
-.hero {
-  position: relative;
-  z-index: 1;
-  min-height: 100vh;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-  -ms-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  padding: 56px 24px 48px;
-  text-align: center;
-  background:
-    radial-gradient(ellipse 100% 60% at 50% -5%, rgba(201,168,76,.12) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 40% at 10% 90%, rgba(45,74,62,.07) 0%, transparent 60%),
-    var(--warm-white);
-}
+/* ADMIN */
+.admin-fab{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:16px;width:40px;height:40px;background:#fff;border:1.5px solid var(--cream3);border-radius:50%;color:var(--text-muted);font-size:16px;display:flex;align-items:center;justify-content:center;z-index:100;box-shadow:var(--shadow-sm);opacity:.75}
+body.admin-mode .admin-fab{border-color:var(--err);color:var(--err);opacity:1}
+.admin-sheet-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(30,42,36,.5);z-index:200;display:flex;align-items:flex-end;justify-content:center}
+.admin-sheet{width:100%;max-width:480px;background:#fff;border-top-left-radius:var(--radius-lg);border-top-right-radius:var(--radius-lg);padding:24px 22px calc(26px + env(safe-area-inset-bottom,0px));animation:sheetUp .22s ease;box-shadow:var(--shadow-lg);text-align:center}
+@keyframes sheetUp{from{transform:translateY(60px);opacity:0}to{transform:none;opacity:1}}
+.sheet-handle{width:36px;height:4px;background:var(--cream3);border-radius:100px;margin:0 auto 18px}
+.sheet-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:23px;color:var(--forest);margin-bottom:16px}
+.sheet-input{width:100%;padding:12px 16px;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--radius-sm);color:var(--text-dark);outline:none;margin-bottom:10px}
+.sheet-input:focus{border-color:var(--forest)}
+.sheet-btn-primary{width:100%;padding:14px;background:var(--forest);color:#fff;border-radius:var(--radius-sm);font-size:15px}
+.sheet-btn-primary:disabled{opacity:.6}
+.sheet-btn-secondary{width:100%;padding:13px;border:1.5px solid var(--cream3);border-radius:var(--radius-sm);color:var(--text-muted);font-size:14px;margin-top:8px}
+.sheet-err{font-size:13px;color:var(--err);margin-top:8px;min-height:16px}
+.sheet-hint{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px}
+.admin-badge{display:inline-block;background:rgba(192,57,43,.1);color:var(--err);font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:10px}
 
-/* Decorative sprigs */
-.hero-sprig {
-  position: absolute;
-  pointer-events: none;
-  opacity: .18;
-  font-size: 48px;
-  -webkit-user-select: none;
-  -moz-user-select: none;
-  user-select: none;
-}
-.hero-sprig-tl { top: 32px; left: 24px; -webkit-transform: rotate(-20deg); transform: rotate(-20deg); }
-.hero-sprig-tr { top: 32px; right: 24px; -webkit-transform: rotate(20deg) scaleX(-1); transform: rotate(20deg) scaleX(-1); }
-.hero-sprig-bl { bottom: 100px; left: 20px; -webkit-transform: rotate(10deg); transform: rotate(10deg); font-size: 36px; }
-.hero-sprig-br { bottom: 100px; right: 20px; -webkit-transform: rotate(-10deg); transform: rotate(-10deg); font-size: 36px; }
+/* TEST PANEL (?test=1) */
+#test-panel{position:fixed;top:10px;left:10px;right:10px;max-width:420px;max-height:70vh;overflow-y:auto;background:#fff;border:1.5px solid var(--forest);border-radius:10px;font:12px/1.4 ui-monospace,Menlo,monospace;z-index:9999;box-shadow:0 4px 24px rgba(0,0,0,.18)}
+#test-panel h3{padding:9px 12px;background:var(--forest);color:#fff;font-size:12px;display:flex;justify-content:space-between}
+#test-panel ul{list-style:none;padding:6px 10px 10px}
+#test-panel li{padding:4px 2px;border-bottom:1px solid #f0ebe0}
+#test-panel .summary{font-weight:bold;padding:8px 12px;border-top:1px solid #ddd}
 
-/* Logo de la boda */
-.hero-logo {
-  margin-bottom: 20px;
-  -webkit-filter: drop-shadow(0 4px 16px rgba(201,169,110,.18));
-  filter: drop-shadow(0 4px 16px rgba(201,169,110,.18));
-  -webkit-transition: -webkit-transform .4s cubic-bezier(.4,0,.2,1);
-  transition: transform .4s cubic-bezier(.4,0,.2,1);
-}
-.hero-logo:hover {
-  -webkit-transform: scale(1.03);
-  transform: scale(1.03);
-}
-@media (max-width: 400px) {
-  .hero-logo svg { width: 170px; height: 170px; }
-}
-
-/* thin rule */
-.hero-rule {
-  width: 60px;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--gold), transparent);
-  margin: 0 auto 44px;
-}
-
-/* ═══════════════════════════════════════════
-   UPLOAD CARD
-═══════════════════════════════════════════ */
-.upload-card {
-  width: 100%;
-  max-width: 420px;
-  background: #fff;
-  border: 1px solid rgba(201,168,76,.22);
-  border-radius: var(--radius-lg);
-  padding: 32px 28px 28px;
-  -webkit-box-shadow: var(--shadow-md);
-  box-shadow: var(--shadow-md);
-  position: relative;
-  z-index: 1;
-}
-
-.card-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 24px;
-  font-weight: 400;
-  color: var(--forest);
-  margin-bottom: 6px;
-}
-.card-sub {
-  font-size: 13px;
-  color: var(--text-muted);
-  line-height: 1.6;
-  margin-bottom: 24px;
-}
-
-/* Name field */
-.name-row {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 8px;
-  margin-bottom: 16px;
-  background: var(--cream);
-  border: 1.5px solid var(--cream3);
-  border-radius: var(--radius-sm);
-  padding: 11px 14px;
-  -webkit-transition: border-color var(--transition);
-  transition: border-color var(--transition);
-}
-.name-row:focus-within {
-  border-color: var(--gold);
-}
-.name-row svg { -ms-flex-negative: 0; flex-shrink: 0; color: var(--text-muted); }
-
-.name-input {
-  -webkit-box-flex: 1;
-  -ms-flex: 1;
-  flex: 1;
-  background: none;
-  border: none;
-  color: var(--text-dark);
-  font-size: 14px;
-  font-weight: 300;
-  outline: none;
-}
-.name-input::-webkit-input-placeholder { color: var(--text-muted); }
-.name-input::-moz-placeholder { color: var(--text-muted); }
-.name-input::placeholder { color: var(--text-muted); }
-
-/* Drop zone */
-.drop-zone {
-  border: 1.5px dashed rgba(45,74,62,.2);
-  border-radius: var(--radius-sm);
-  padding: 28px 16px;
-  text-align: center;
-  margin-bottom: 14px;
-  -webkit-transition: border-color var(--transition), background var(--transition);
-  transition: border-color var(--transition), background var(--transition);
-  cursor: pointer;
-}
-.drop-zone.drag-over {
-  border-color: var(--forest);
-  background: rgba(45,74,62,.04);
-}
-.drop-zone-icon { font-size: 30px; margin-bottom: 8px; }
-.drop-zone-text { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
-.drop-zone-text strong { color: var(--forest); font-weight: 500; }
-
-/* ── Nota privacidad menores ── */
-.privacy-note {
-  margin-top: 14px;
-  padding: 10px 13px;
-  background: rgba(201,168,76,.10);
-  border-left: 3px solid var(--gold);
-  border-radius: 0 8px 8px 0;
-  font-size: 11.5px;
-  line-height: 1.6;
-  color: var(--text-muted);
-}
-.privacy-note .pn-emoji { font-size: 14px; margin-right: 4px; }
-
-/* Action buttons */
-.action-row {
-  display: -ms-grid;
-  display: grid;
-  -ms-grid-columns: 1fr 8px 1fr;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-  margin-bottom: 14px;
-}
-.btn-pick {
-  padding: 13px 8px;
-  border-radius: var(--radius-sm);
-  font-size: 13px;
-  font-weight: 400;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-  -ms-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 5px;
-  -webkit-transition: -webkit-transform var(--transition), opacity var(--transition);
-  transition: transform var(--transition), opacity var(--transition);
-  -webkit-tap-highlight-color: transparent;
-}
-.btn-pick:active { -webkit-transform: scale(.95); transform: scale(.95); opacity: .8; }
-.btn-pick-cam {
-  background: var(--forest);
-  color: #fff;
-}
-.btn-pick-gal {
-  background: var(--cream);
-  color: var(--forest);
-  border: 1.5px solid var(--cream3);
-}
-.btn-pick span:first-child { font-size: 20px; }
-
-/* Preview strip */
-.preview-strip {
-  display: none;
-  gap: 6px;
-  -ms-flex-wrap: wrap;
-  flex-wrap: wrap;
-  margin-bottom: 10px;
-}
-.preview-strip.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
-
-.preview-thumb-wrap {
-  position: relative;
-  width: 64px;
-  height: 64px;
-  border-radius: 8px;
-  overflow: hidden;
-  border: 1.5px solid var(--cream3);
-  -ms-flex-negative: 0;
-  flex-shrink: 0;
-}
-.preview-thumb-wrap img,
-.preview-thumb-wrap video {
-  width: 100%; height: 100%; -o-object-fit: cover; object-fit: cover;
-}
-.preview-thumb-remove {
-  position: absolute;
-  top: 2px; right: 2px;
-  width: 18px; height: 18px;
-  background: rgba(0,0,0,.55);
-  border: none;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 10px;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  line-height: 1;
-  cursor: pointer;
-}
-
-.preview-count { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; display: none; }
-.preview-count.show { display: block; }
-
-/* Comment */
-.comment-wrap { margin-bottom: 14px; display: none; }
-.comment-wrap.show { display: block; }
-.comment-input {
-  width: 100%;
-  background: var(--cream);
-  border: 1.5px solid var(--cream3);
-  border-radius: var(--radius-sm);
-  padding: 10px 14px;
-  color: var(--text-dark);
-  font-size: 13px;
-  resize: none;
-  outline: none;
-  -webkit-transition: border-color var(--transition);
-  transition: border-color var(--transition);
-  line-height: 1.5;
-}
-.comment-input:focus { border-color: var(--gold); }
-.comment-input::-webkit-input-placeholder { color: var(--text-muted); }
-.comment-input::-moz-placeholder { color: var(--text-muted); }
-.comment-input::placeholder { color: var(--text-muted); }
-
-/* Progress */
-.progress-wrap { display: none; margin-bottom: 14px; }
-.progress-wrap.show { display: block; }
-.progress-track {
-  height: 4px;
-  background: var(--cream2);
-  border-radius: 100px;
-  overflow: hidden;
-  margin-bottom: 7px;
-}
-.progress-fill {
-  height: 100%;
-  background: linear-gradient(90deg, var(--forest), var(--gold));
-  border-radius: 100px;
-  width: 0%;
-  -webkit-transition: width .35s ease;
-  transition: width .35s ease;
-}
-.progress-label { font-size: 11px; color: var(--text-muted); text-align: center; }
-
-/* Submit */
-.btn-submit {
-  width: 100%;
-  padding: 15px;
-  background: var(--forest);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 400;
-  letter-spacing: .04em;
-  display: none;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  gap: 8px;
-  -webkit-transition: -webkit-transform var(--transition), opacity var(--transition), background var(--transition);
-  transition: transform var(--transition), opacity var(--transition), background var(--transition);
-  -webkit-tap-highlight-color: transparent;
-}
-.btn-submit.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
-.btn-submit:disabled { opacity: .5; }
-.btn-submit:not(:disabled):hover { background: var(--forest-mid); }
-.btn-submit:not(:disabled):active { -webkit-transform: scale(.97); transform: scale(.97); }
-
-.status-line {
-  font-size: 13px;
-  color: var(--text-muted);
-  text-align: center;
-  margin-top: 10px;
-  min-height: 18px;
-}
-.status-line.ok  { color: #3a8c5a; }
-.status-line.err { color: #c0392b; }
-
-/* ═══════════════════════════════════════════
-   SUCCESS SCREEN
-═══════════════════════════════════════════ */
-.success-card {
-  width: 100%; max-width: 420px;
-  background: #fff;
-  border: 1px solid rgba(201,168,76,.22);
-  border-radius: var(--radius-lg);
-  padding: 48px 32px;
-  text-align: center;
-  -webkit-box-shadow: var(--shadow-md);
-  box-shadow: var(--shadow-md);
-  display: none;
-  position: relative;
-  z-index: 1;
-}
-.success-card.show { display: block; }
-.success-emoji { font-size: 52px; margin-bottom: 16px; }
-.success-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 28px;
-  font-weight: 400;
-  color: var(--forest);
-  margin-bottom: 10px;
-}
-.success-body {
-  font-size: 14px;
-  color: var(--text-muted);
-  line-height: 1.65;
-  margin-bottom: 28px;
-}
-.btn-again {
-  padding: 13px 28px;
-  background: none;
-  border: 1.5px solid var(--forest);
-  border-radius: var(--radius-sm);
-  color: var(--forest);
-  font-size: 14px;
-  -webkit-transition: background var(--transition), color var(--transition);
-  transition: background var(--transition), color var(--transition);
-}
-.btn-again:hover { background: var(--forest); color: #fff; }
-
-/* ═══════════════════════════════════════════
-   DIVIDER between hero & gallery
-═══════════════════════════════════════════ */
-.section-divider {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  gap: 16px;
-  padding: 0 32px;
-  margin-top: 56px;
-  position: relative;
-  z-index: 1;
-}
-.section-divider::before,
-.section-divider::after {
-  content: '';
-  -webkit-box-flex: 1;
-  -ms-flex: 1;
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, rgba(45,74,62,.18), transparent);
-}
-.divider-leaf { font-size: 18px; opacity: .4; }
-
-/* ═══════════════════════════════════════════
-   GALLERY SECTION
-═══════════════════════════════════════════ */
-.gallery-section {
-  position: relative;
-  z-index: 1;
-  padding: 48px 16px 80px;
-  max-width: 960px;
-  margin: 0 auto;
-}
-
-.section-header { text-align: center; margin-bottom: 32px; }
-.section-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: clamp(28px, 6vw, 40px);
-  font-weight: 400;
-  color: var(--forest);
-  margin-bottom: 6px;
-}
-.section-sub { font-size: 13px; color: var(--text-muted); letter-spacing: .04em; }
-
-/* ── New upload notification bar ── */
-.new-photos-bar {
-  display: none;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  gap: 10px;
-  background: var(--forest);
-  color: #fff;
-  font-size: 13px;
-  padding: 12px 20px;
-  border-radius: var(--radius-sm);
-  margin-bottom: 20px;
-  cursor: pointer;
-  -webkit-animation: slideDown .3s ease;
-  animation: slideDown .3s ease;
-}
-.new-photos-bar.show { display: -webkit-box; display: -ms-flexbox; display: flex; }
-@-webkit-keyframes slideDown {
-  from { opacity: 0; -webkit-transform: translateY(-10px); transform: translateY(-10px); }
-  to   { opacity: 1; -webkit-transform: none; transform: none; }
-}
-@keyframes slideDown {
-  from { opacity: 0; transform: translateY(-10px); }
-  to   { opacity: 1; transform: none; }
-}
-
-/* ── Masonry grid — miniaturas compactas, más columnas ── */
-.gallery-grid {
-  -webkit-columns: 5 100px;   /* ~5 col en desktop */
-  -moz-columns: 5 100px;
-  columns: 5 100px;
-  -webkit-column-gap: 5px;
-  -moz-column-gap: 5px;
-  column-gap: 5px;
-  overflow-anchor: none;      /* evita saltos al insertar items */
-}
-@media (max-width: 700px) {
-  .gallery-grid {
-    -webkit-columns: 3 90px;
-    -moz-columns: 3 90px;
-    columns: 3 90px;
-    -webkit-column-gap: 4px;
-    -moz-column-gap: 4px;
-    column-gap: 4px;
-  }
-}
-@media (max-width: 400px) {
-  .gallery-grid {
-    -webkit-columns: 3 72px;
-    -moz-columns: 3 72px;
-    columns: 3 72px;
-    -webkit-column-gap: 3px;
-    -moz-column-gap: 3px;
-    column-gap: 3px;
-  }
-}
-
-.gallery-item {
-  -webkit-column-break-inside: avoid;
-  -moz-column-break-inside: avoid;
-  break-inside: avoid;
-  margin-bottom: 5px;
-  border-radius: 4px;
-  overflow: hidden;
-  position: relative;
-  cursor: pointer;
-  background: var(--cream2);
-  min-height: 72px;           /* evita colapso antes de cargar imagen */
-  -webkit-box-shadow: var(--shadow-sm);
-  box-shadow: var(--shadow-sm);
-  -webkit-transition: -webkit-box-shadow var(--transition), -webkit-transform var(--transition);
-  transition: box-shadow var(--transition), transform var(--transition);
-}
-.gallery-item:hover {
-  -webkit-box-shadow: var(--shadow-md);
-  box-shadow: var(--shadow-md);
-  -webkit-transform: translateY(-2px);
-  transform: translateY(-2px);
-}
-@media (max-width: 480px) {
-  .gallery-item { margin-bottom: 3px; }
-}
-
-/* ── Placeholder imagen mientras carga (lazy) ── */
-.img-placeholder {
-  width: 100%;
-  min-height: 90px;
-  background: var(--cream2);
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  font-size: 20px;
-  color: var(--text-muted);
-  opacity: .5;
-}
-
-/* ── Scroll infinito: sentinel + spinner + fin ── */
-.gal-spinner {
-  display: none;
-  text-align: center;
-  padding: 18px 0 8px;
-  color: var(--forest);
-  font-size: 22px;
-  letter-spacing: 4px;
-}
-.gal-spinner.show { display: block; }
-@-webkit-keyframes blink { 0%,80%,100%{opacity:.15} 40%{opacity:1} }
-@keyframes blink { 0%,80%,100%{opacity:.15} 40%{opacity:1} }
-.gal-spinner span { -webkit-animation: blink 1.2s infinite both; animation: blink 1.2s infinite both; }
-.gal-spinner span:nth-child(2) { -webkit-animation-delay: .2s; animation-delay: .2s; }
-.gal-spinner span:nth-child(3) { -webkit-animation-delay: .4s; animation-delay: .4s; }
-
-.gal-end {
-  display: none;
-  text-align: center;
-  padding: 20px 0 8px;
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: .15em;
-}
-.gal-end.show { display: block; }
-
-/* ── Panel de tests (solo visible con ?test=1) ── */
-#test-panel {
-  display: none;
-  position: fixed;
-  bottom: 16px; right: 16px;
-  width: 310px;
-  max-height: 70vh;
-  overflow-y: auto;
-  background: #fff;
-  border: 1.5px solid #2d4a3e;
-  border-radius: 10px;
-  font-family: monospace;
-  font-size: 12px;
-  z-index: 9999;
-  -webkit-box-shadow: 0 4px 24px rgba(0,0,0,.18);
-  box-shadow: 0 4px 24px rgba(0,0,0,.18);
-}
-#test-panel.show { display: block; }
-#test-panel h3 {
-  margin: 0; padding: 10px 12px 8px;
-  background: #2d4a3e; color: #fff;
-  font-size: 12px; border-radius: 8px 8px 0 0;
-}
-#test-panel ul { list-style: none; margin: 0; padding: 8px 10px 10px; }
-#test-panel li { padding: 4px 2px; border-bottom: 1px solid #f0ebe0; }
-#test-panel li:last-child { border-bottom: none; }
-#test-panel .pass { color: #2d4a3e; }
-#test-panel .fail { color: #c0392b; }
-#test-panel .summary { font-weight: bold; padding: 8px 12px; border-top: 1px solid #ddd; }
-
-/* Fade-in animation for new items */
-@-webkit-keyframes fadeInUp {
-  from { opacity: 0; -webkit-transform: translateY(16px); transform: translateY(16px); }
-  to   { opacity: 1; -webkit-transform: none; transform: none; }
-}
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to   { opacity: 1; transform: none; }
-}
-.gallery-item.new-item {
-  -webkit-animation: fadeInUp .4s cubic-bezier(.4,0,.2,1) both;
-  animation: fadeInUp .4s cubic-bezier(.4,0,.2,1) both;
-}
-
-.gallery-item img,
-.gallery-item video {
-  width: 100%;
-  display: block;
-  -webkit-transition: -webkit-transform .4s cubic-bezier(.4,0,.2,1);
-  transition: transform .4s cubic-bezier(.4,0,.2,1);
-}
-.gallery-item:hover img,
-.gallery-item:hover video {
-  -webkit-transform: scale(1.03);
-  transform: scale(1.03);
-}
-
-/* Video preview in gallery — autoplay muted loop */
-.gallery-item video.vid-preview {
-  width: 100%;
-  display: block;
-  -o-object-fit: cover;
-  object-fit: cover;
-  max-height: 280px;
-  background: var(--cream2);
-}
-/* Placeholder shown while video hasn't loaded yet */
-.gallery-item .vid-placeholder {
-  width: 100%;
-  min-height: 140px;
-  background: var(--cream2);
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  flex-direction: column;
-  gap: 8px;
-  color: var(--forest-mid);
-}
-.vid-placeholder-icon {
-  width: 44px; height: 44px;
-  border-radius: 50%;
-  background: rgba(45,74,62,.15);
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  font-size: 18px;
-}
-.vid-placeholder-txt {
-  font-size: 11px;
-  color: var(--text-muted);
-  letter-spacing: .04em;
-}
-
-/* Overlay */
-.gallery-overlay {
-  position: absolute;
-  inset: 0;
-  background: -webkit-gradient(linear, left bottom, left top, from(rgba(30,42,36,.72)), color-stop(50%, transparent));
-  background: linear-gradient(to top, rgba(30,42,36,.72) 0%, transparent 50%);
-  opacity: 0;
-  -webkit-transition: opacity var(--transition);
-  transition: opacity var(--transition);
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-  -ms-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-pack: end;
-  -ms-flex-pack: end;
-  justify-content: flex-end;
-  padding: 10px;
-}
-.gallery-item:hover .gallery-overlay { opacity: 1; }
-
-.overlay-author  { font-size: 11px; color: var(--gold-light); font-weight: 400; }
-.overlay-comment { font-size: 11px; color: rgba(245,240,232,.75); margin-top: 2px; }
-
-/* Video badge */
-.video-badge {
-  position: absolute;
-  top: 8px; left: 8px;
-  background: rgba(45,74,62,.72);
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  color: #fff;
-  font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 20px;
-}
-
-/* Admin delete btn */
-.del-btn {
-  display: none;
-  position: absolute;
-  top: 6px; right: 6px;
-  width: 28px; height: 28px;
-  background: rgba(192,57,43,.85);
-  border: none;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 13px;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  z-index: 10;
-  -webkit-transition: -webkit-transform var(--transition);
-  transition: transform var(--transition);
-  cursor: pointer;
-}
-.del-btn:hover { -webkit-transform: scale(1.1); transform: scale(1.1); }
-body.admin-mode .del-btn { display: -webkit-box; display: -ms-flexbox; display: flex; }
-
-.gallery-empty {
-  text-align: center;
-  padding: 60px 20px;
-  color: var(--text-muted);
-  font-size: 14px;
-  line-height: 1.7;
-  white-space: pre-line;
-}
-.gallery-loading {
-  text-align: center;
-  padding: 40px 20px;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.btn-load-more {
-  display: block;
-  width: 100%;
-  max-width: 280px;
-  margin: 32px auto 0;
-  padding: 14px;
-  background: none;
-  border: 1.5px solid rgba(45,74,62,.25);
-  border-radius: var(--radius-sm);
-  color: var(--forest);
-  font-size: 14px;
-  -webkit-transition: border-color var(--transition), background var(--transition);
-  transition: border-color var(--transition), background var(--transition);
-}
-.btn-load-more:hover {
-  border-color: var(--forest);
-  background: rgba(45,74,62,.04);
-}
-
-/* ═══════════════════════════════════════════
-   LIGHTBOX
-═══════════════════════════════════════════ */
-.lb {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(10,15,12,.95);
-  z-index: 1000;
-  -webkit-box-orient: vertical;
-  -webkit-box-direction: normal;
-  -ms-flex-direction: column;
-  flex-direction: column;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-animation: lbIn .2s ease;
-  animation: lbIn .2s ease;
-}
-.lb.open { display: -webkit-box; display: -ms-flexbox; display: flex; }
-@-webkit-keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes lbIn { from { opacity: 0; } to { opacity: 1; } }
-
-.lb-media-wrap {
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  max-width: min(92vw, 900px);
-  max-height: 76vh;
-}
-.lb-media {
-  max-width: 100%;
-  max-height: 76vh;
-  -o-object-fit: contain;
-  object-fit: contain;
-  border-radius: 8px;
-}
-
-.lb-info {
-  margin-top: 16px;
-  text-align: center;
-  padding: 0 24px;
-}
-.lb-author  { font-size: 13px; color: var(--gold-light); }
-.lb-comment { font-size: 12px; color: rgba(245,240,232,.6); margin-top: 4px; }
-.lb-counter { font-size: 11px; color: rgba(245,240,232,.35); margin-top: 7px; letter-spacing: .08em; }
-
-.lb-close {
-  position: fixed;
-  top: 16px; right: 20px;
-  width: 40px; height: 40px;
-  background: rgba(255,255,255,.1);
-  border: none;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 18px;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-transition: background var(--transition);
-  transition: background var(--transition);
-  z-index: 10;
-  cursor: pointer;
-}
-.lb-close:hover { background: rgba(255,255,255,.2); }
-
-.lb-nav {
-  position: fixed;
-  top: 50%;
-  -webkit-transform: translateY(-50%);
-  transform: translateY(-50%);
-  width: 46px; height: 46px;
-  background: rgba(255,255,255,.08);
-  border: none;
-  border-radius: 50%;
-  color: #fff;
-  font-size: 22px;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-transition: background var(--transition);
-  transition: background var(--transition);
-  z-index: 10;
-  cursor: pointer;
-}
-.lb-nav:hover { background: rgba(255,255,255,.18); }
-.lb-prev { left: 12px; }
-.lb-next { right: 12px; }
-.lb-nav:disabled { opacity: .2; cursor: default; }
-
-/* ═══════════════════════════════════════════
-   ADMIN BUTTON & BOTTOM SHEET
-═══════════════════════════════════════════ */
-.admin-fab {
-  position: fixed;
-  bottom: 22px; right: 22px;
-  width: 42px; height: 42px;
-  background: #fff;
-  border: 1.5px solid var(--cream3);
-  border-radius: 50%;
-  color: var(--text-muted);
-  font-size: 17px;
-  display: -webkit-box;
-  display: -ms-flexbox;
-  display: flex;
-  -webkit-box-align: center;
-  -ms-flex-align: center;
-  align-items: center;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  z-index: 100;
-  -webkit-box-shadow: var(--shadow-sm);
-  box-shadow: var(--shadow-sm);
-  -webkit-transition: border-color var(--transition), color var(--transition);
-  transition: border-color var(--transition), color var(--transition);
-  cursor: pointer;
-}
-.admin-fab:hover { border-color: var(--forest); color: var(--forest); }
-
-.admin-sheet-bg {
-  display: none;
-  position: fixed;
-  inset: 0;
-  background: rgba(30,42,36,.5);
-  z-index: 200;
-  -webkit-box-align: end;
-  -ms-flex-align: end;
-  align-items: flex-end;
-  -webkit-box-pack: center;
-  -ms-flex-pack: center;
-  justify-content: center;
-  -webkit-backdrop-filter: blur(2px);
-  backdrop-filter: blur(2px);
-}
-.admin-sheet-bg.open { display: -webkit-box; display: -ms-flexbox; display: flex; }
-
-.admin-sheet {
-  width: 100%;
-  max-width: 480px;
-  background: #fff;
-  border: 1px solid var(--cream3);
-  border-top-left-radius: var(--radius-lg);
-  border-top-right-radius: var(--radius-lg);
-  padding: 28px 24px;
-  padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px));
-  -webkit-animation: sheetUp .22s ease;
-  animation: sheetUp .22s ease;
-  -webkit-box-shadow: var(--shadow-lg);
-  box-shadow: var(--shadow-lg);
-}
-@-webkit-keyframes sheetUp {
-  from { -webkit-transform: translateY(60px); transform: translateY(60px); opacity: 0; }
-  to   { -webkit-transform: none; transform: none; opacity: 1; }
-}
-@keyframes sheetUp {
-  from { transform: translateY(60px); opacity: 0; }
-  to   { transform: none; opacity: 1; }
-}
-
-/* Handle */
-.sheet-handle {
-  width: 36px; height: 4px;
-  background: var(--cream3);
-  border-radius: 100px;
-  margin: 0 auto 20px;
-}
-
-.sheet-title {
-  font-family: 'Cormorant Garamond', serif;
-  font-size: 22px;
-  color: var(--forest);
-  text-align: center;
-  margin-bottom: 20px;
-}
-.sheet-input {
-  width: 100%;
-  padding: 12px 16px;
-  background: var(--cream);
-  border: 1.5px solid var(--cream3);
-  border-radius: var(--radius-sm);
-  color: var(--text-dark);
-  font-size: 15px;
-  outline: none;
-  margin-bottom: 10px;
-  -webkit-transition: border-color var(--transition);
-  transition: border-color var(--transition);
-}
-.sheet-input:focus { border-color: var(--forest); }
-
-.sheet-btn-primary {
-  width: 100%;
-  padding: 14px;
-  background: var(--forest);
-  color: #fff;
-  border: none;
-  border-radius: var(--radius-sm);
-  font-size: 15px;
-  font-weight: 400;
-  -webkit-transition: opacity var(--transition);
-  transition: opacity var(--transition);
-  cursor: pointer;
-}
-.sheet-btn-primary:hover { opacity: .88; }
-
-.sheet-btn-secondary {
-  width: 100%;
-  padding: 13px;
-  background: none;
-  border: 1.5px solid var(--cream3);
-  border-radius: var(--radius-sm);
-  color: var(--text-muted);
-  font-size: 14px;
-  margin-top: 8px;
-  -webkit-transition: border-color var(--transition), color var(--transition);
-  transition: border-color var(--transition), color var(--transition);
-  cursor: pointer;
-}
-.sheet-btn-secondary:hover { border-color: var(--forest); color: var(--forest); }
-
-.sheet-err { font-size: 13px; color: #c0392b; text-align: center; margin-top: 8px; }
-.sheet-hint { font-size: 13px; color: var(--text-muted); text-align: center; line-height: 1.6; margin-bottom: 16px; }
-.admin-badge {
-  display: inline-block;
-  background: rgba(45,74,62,.1);
-  color: var(--forest);
-  font-size: 11px;
-  padding: 3px 10px;
-  border-radius: 20px;
-  margin-bottom: 10px;
-}
-
-/* ═══════════════════════════════════════════
-   FOOTER
-═══════════════════════════════════════════ */
-footer {
-  position: relative;
-  z-index: 1;
-  text-align: center;
-  padding: 32px 16px 56px;
-  color: var(--text-muted);
-  font-size: 12px;
-  letter-spacing: .08em;
-  border-top: 1px solid var(--cream2);
-}
+footer{position:relative;z-index:1;text-align:center;padding:28px 16px calc(64px + env(safe-area-inset-bottom,0px));color:var(--text-muted);font-size:12px;letter-spacing:.06em;border-top:1px solid var(--cream2)}
 </style>
 </head>
 <body>
 
-<!-- ══════════ HERO ══════════ -->
 <section class="hero" id="hero">
-  <!-- Decorative sprigs -->
   <div class="hero-sprig hero-sprig-tl">🌿</div>
   <div class="hero-sprig hero-sprig-tr">🌿</div>
-  <div class="hero-sprig hero-sprig-bl">✦</div>
-  <div class="hero-sprig hero-sprig-br">✦</div>
 
-  <!-- Logo SVG de la boda -->
-  <div class="hero-logo" aria-label="Logo boda Núria y Salva">
-    <svg width="210" height="210" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
+  <div class="hero-logo" role="img" aria-label="Logo boda Núria y Salva">
+    <svg viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg">
       <g transform="translate(130, 130)">
         <line x1="0" y1="-92" x2="0" y2="-72" stroke="#4a5e3a" stroke-width="2" stroke-linecap="round"/>
         <path d="M-2,-76 Q-32,-100 -28,-68 Q-24,-48 -2,-76z" fill="#4a5e3a" opacity="0.82"/>
@@ -1181,1320 +250,1164 @@ footer {
   <!-- Upload card -->
   <div class="upload-card" id="upload-card">
     <div class="card-title" id="card-title"></div>
-    <div class="card-sub"   id="card-sub"></div>
+    <div class="card-sub" id="card-sub"></div>
 
-    <!-- Name -->
-    <div class="name-row">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/>
-      </svg>
-      <input class="name-input" id="name-input" type="text" autocomplete="name" spellcheck="false">
-    </div>
+    <label class="field">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
+      <input id="name-input" type="text" autocomplete="name" spellcheck="false" maxlength="60" enterkeyhint="done">
+    </label>
 
-    <!-- Drop zone (desktop) -->
-    <div class="drop-zone" id="drop-zone">
-      <div class="drop-zone-icon">🖼️</div>
-      <div class="drop-zone-text" id="drop-text"></div>
-    </div>
+    <div class="drop-zone" id="drop-zone"><div class="drop-zone-text" id="drop-text"></div></div>
 
-    <!-- Camera / Gallery buttons -->
     <div class="action-row">
-      <button class="btn-pick btn-pick-cam" onclick="triggerCam()">
-        <span>📷</span>
-        <span id="lbl-cam"></span>
-      </button>
-      <button class="btn-pick btn-pick-gal" onclick="triggerGal()">
-        <span>🖼️</span>
-        <span id="lbl-gal"></span>
-      </button>
+      <button type="button" class="btn-pick btn-pick-cam" id="btn-cam"><span class="ico">📷</span><span id="lbl-cam"></span></button>
+      <button type="button" class="btn-pick btn-pick-gal" id="btn-gal"><span class="ico">🖼️</span><span id="lbl-gal"></span></button>
     </div>
 
-    <!-- Previews -->
-    <div class="preview-strip" id="preview-strip"></div>
-    <div class="preview-count" id="preview-count"></div>
-
-    <!-- Comment -->
-    <div class="comment-wrap" id="comment-wrap">
-      <textarea class="comment-input" id="comment-input" rows="2"></textarea>
+    <div id="selection" hidden>
+      <div class="preview-strip" id="preview-strip"></div>
+      <div class="preview-count" id="preview-count"></div>
+      <textarea class="comment-input" id="comment-input" rows="2" maxlength="280"></textarea>
+      <div class="progress-wrap" id="progress-wrap" hidden>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+        <div class="progress-label" id="progress-label"></div>
+        <div class="progress-warn" id="progress-warn"></div>
+      </div>
+      <button type="button" class="btn-submit" id="btn-submit"><span>⬆</span><span id="lbl-submit"></span></button>
     </div>
-
-    <!-- Progress -->
-    <div class="progress-wrap" id="progress-wrap">
-      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
-      <div class="progress-label" id="progress-label"></div>
-    </div>
-
-    <!-- Submit -->
-    <button class="btn-submit" id="btn-submit" onclick="startUpload()">
-      <span>⬆</span><span id="lbl-submit"></span>
-    </button>
-    <div class="status-line" id="status-line"></div>
-
-    <!-- Nota menores -->
+    <div class="status-line" id="status-line" role="status" aria-live="polite"></div>
     <div class="privacy-note" id="privacy-note"></div>
   </div>
 
-  <!-- Success -->
-  <div class="success-card" id="success-card">
+  <div class="success-card" id="success-card" hidden>
     <div class="success-emoji">💚</div>
     <div class="success-title" id="suc-title"></div>
-    <div class="success-body"  id="suc-body"></div>
-    <button class="btn-again" id="btn-again" onclick="resetUpload()"></button>
+    <div class="success-body" id="suc-body"></div>
+    <button type="button" class="btn-again" id="btn-again"></button>
   </div>
 
-  <!-- Divider to gallery -->
-  <div class="section-divider">
-    <div class="divider-leaf">🌿</div>
-  </div>
+  <div class="section-divider"><div class="divider-leaf">🌿</div></div>
 </section>
 
-<!-- ══════════ GALLERY ══════════ -->
-<section class="gallery-section">
+<section class="gallery-section" id="gallery-section">
   <div class="section-header">
     <div class="section-title" id="gal-title"></div>
-    <div class="section-sub"   id="gal-sub"></div>
+    <div class="section-sub" id="gal-sub"></div>
   </div>
-
-  <!-- New photos notification -->
-  <div class="new-photos-bar" id="new-photos-bar" onclick="scrollToNew()">
-    <span>✨</span>
-    <span id="new-photos-label"></span>
-    <span>↓</span>
-  </div>
-
-  <div class="gallery-grid" id="gallery-grid">
-    <div class="gallery-loading" id="gallery-loading"></div>
-  </div>
-
-  <!-- Sentinel para scroll infinito -->
-  <div id="gal-sentinel" style="height:1px;"></div>
-
-  <!-- Spinner de carga del siguiente lote -->
-  <div class="gal-spinner" id="gal-spinner">
-    <span>●</span><span>●</span><span>●</span>
-  </div>
-
-  <!-- Fin de galería -->
-  <div class="gal-end" id="gal-end"></div>
+  <button type="button" class="new-photos-bar" id="new-photos-bar" hidden><span>✨</span><span id="new-photos-label"></span><span>↑</span></button>
+  <div class="gallery-grid" id="gallery-grid"></div>
+  <div id="gal-sentinel" style="height:1px"></div>
+  <div class="gal-spinner" id="gal-spinner" hidden><span>●</span><span>●</span><span>●</span></div>
+  <button type="button" class="btn-load-more" id="btn-load-more" hidden></button>
+  <div class="gal-end" id="gal-end" hidden></div>
 </section>
 
-<!-- Panel de tests (solo visible con ?test=1) -->
-<div id="test-panel">
-  <h3>🧪 Gallery Tests</h3>
-  <ul id="test-list"></ul>
-  <div class="summary" id="test-summary"></div>
-</div>
+<div id="test-panel" hidden><h3><span>🧪 Tests</span><button type="button" id="test-close" style="color:#fff">✕</button></h3><ul id="test-list"></ul><div class="summary" id="test-summary"></div></div>
 
-<!-- ══════════ LIGHTBOX ══════════ -->
-<div class="lb" id="lb">
-  <button class="lb-close" onclick="lbClose()">✕</button>
-  <button class="lb-nav lb-prev" id="lb-prev" onclick="lbNav(-1)">&#8249;</button>
+<div class="lb" id="lb" hidden>
+  <button type="button" class="lb-close" id="lb-close" aria-label="Cerrar">✕</button>
+  <button type="button" class="lb-nav lb-prev" id="lb-prev" aria-label="Anterior">&#8249;</button>
   <div class="lb-media-wrap" id="lb-media-wrap"></div>
+  <div class="lb-notice" id="lb-notice" hidden></div>
   <div class="lb-info">
-    <div class="lb-author"  id="lb-author"></div>
+    <div class="lb-author" id="lb-author"></div>
     <div class="lb-comment" id="lb-comment"></div>
+    <div class="lb-actions"><a id="lb-download" href="#" rel="noopener"></a><button type="button" class="lb-del" id="lb-del" hidden></button></div>
     <div class="lb-counter" id="lb-counter"></div>
   </div>
-  <button class="lb-nav lb-next" id="lb-next" onclick="lbNav(1)">&#8250;</button>
+  <button type="button" class="lb-nav lb-next" id="lb-next" aria-label="Siguiente">&#8250;</button>
 </div>
 
-<!-- ══════════ ADMIN ══════════ -->
-<button class="admin-fab" onclick="openAdmin()">⚙</button>
-
-<div class="admin-sheet-bg" id="admin-bg">
+<button type="button" class="admin-fab" id="admin-fab" aria-label="Admin">⚙</button>
+<div class="admin-sheet-bg" id="admin-bg" hidden>
   <div class="admin-sheet">
     <div class="sheet-handle"></div>
     <div class="sheet-title" id="adm-title"></div>
     <div id="adm-login">
-      <input class="sheet-input" id="adm-pass" type="password" placeholder="••••••" autocomplete="current-password">
-      <button class="sheet-btn-primary" onclick="adminLogin()" id="adm-login-btn"></button>
+      <input class="sheet-input" id="adm-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+      <button type="button" class="sheet-btn-primary" id="adm-login-btn"></button>
       <div class="sheet-err" id="adm-err"></div>
     </div>
-    <div id="adm-logged" style="display:none; text-align:center;">
+    <div id="adm-logged" hidden>
       <div class="admin-badge">Admin</div>
       <div class="sheet-hint" id="adm-hint"></div>
-      <button class="sheet-btn-secondary" onclick="adminLogout()" id="adm-logout-btn"></button>
+      <button type="button" class="sheet-btn-secondary" id="adm-logout-btn"></button>
     </div>
-    <button class="sheet-btn-secondary" onclick="closeAdmin()" id="adm-close-btn"></button>
+    <button type="button" class="sheet-btn-secondary" id="adm-close-btn"></button>
   </div>
 </div>
 
-<!-- Hidden file inputs -->
-<input type="file" id="input-cam" accept="image/*,video/*" capture="environment" multiple style="display:none">
+<input type="file" id="input-cam" accept="image/*,video/*" capture="environment" style="display:none">
 <input type="file" id="input-gal" accept="image/*,video/*" multiple style="display:none">
 
 <footer><div id="footer-txt"></div></footer>
 
 <script>
+'use strict';
 /* ═══════════════════════════════════════════
    CONFIG
 ═══════════════════════════════════════════ */
-var WORKER    = 'https://proud-poetry-a0c7.salherm1.workers.dev';
-var ADMIN_PASS = '123456';
-var PAGE_SIZE_INIT  = 24;  // primera carga
-var PAGE_SIZE_MORE  = 12;  // lotes siguientes (scroll infinito)
-var PAGE_SIZE = PAGE_SIZE_INIT; // alias para compatibilidad
+var WORKER = 'https://proud-poetry-a0c7.salherm1.workers.dev';
+(function () {
+  // Solo para pruebas locales: ?api=http://... (ignorado en producción)
+  var h = location.hostname;
+  if (h === 'localhost' || h === '127.0.0.1') {
+    var m = location.search.match(/[?&]api=([^&]+)/);
+    if (m) WORKER = decodeURIComponent(m[1]);
+  }
+})();
+var MAX_BYTES      = 2 * 1024 * 1024 * 1024;   // 2 GB por archivo
+var PAGE_SIZE      = 48;
+var THUMB_MAX      = 480;
+var UPLOAD_CONC    = 2;
+var POLL_MS        = 60000;
+var VIDEO_EXT      = /\.(mp4|m4v|mov|webm|3gp|3g2|mkv|avi|ogv|mts|m2ts)$/i;
+var IMAGE_EXT      = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?|dng)$/i;
 
 /* ═══════════════════════════════════════════
    TRANSLATIONS
 ═══════════════════════════════════════════ */
 var T = {
   ca: {
-    venue: 'Hotel Las Arenas · València',
-    cardTitle: 'Les teues fotos',
-    cardSub: 'Comparteix els moments que has viscut. Les guardem per sempre 💚',
-    namePlaceholder: 'El teu nom',
-    dropText: '<strong>Arrossega fotos o vídeos aquí</strong><br>o utilitza els botons de baix',
-    lblCam: 'Fer foto', lblGal: 'Galeria',
-    lblSubmit: 'Pujar',
+    cardTitle: 'Les teues fotos', cardSub: 'Comparteix els moments que has viscut. Els guardem per sempre 💚',
+    namePlaceholder: 'El teu nom (opcional)', dropText: '<strong>Arrossega fotos o vídeos aquí</strong><br>o utilitza els botons',
+    lblCam: 'Fer foto o vídeo', lblGal: 'Galeria', lblSubmit: 'Pujar', lblRetry: 'Tornar a provar',
     commentPlaceholder: 'Afegeix un comentari (opcional)...',
-    filesSel: 'arxius seleccionats',
-    uploading: 'Pujant', of: 'de', done: 'Fet!',
-    sucTitle: 'Gràcies! 💚',
-    sucBody: 'Les teues fotos ja formen part del nostre record especial. Moltes gràcies per compartir-les amb nosaltres.',
+    filesSel: function (n, s) { return n + (n === 1 ? ' arxiu' : ' arxius') + ' · ' + s; },
+    uploading: function (d, n, p) { return 'Pujant ' + d + ' de ' + n + ' · ' + p + '%'; },
+    preparing: 'Preparant...', done: 'Fet!',
+    keepOpen: 'No tanques aquesta pàgina ni bloquejes el mòbil fins que acabe 🙏',
+    sucTitle: 'Gràcies! 💚', sucBody: 'Les teues fotos ja formen part del nostre record. Moltes gràcies per compartir-les!',
     btnAgain: 'Pujar més fotos',
-    galTitle: 'Les fotos de la boda',
-    galSub: 'Tot el que heu compartit',
-    galEmpty: 'Encara no hi ha fotos.\n¡Fes la primera!',
-    galLoading: 'Carregant...',
-    loadMore: "Veure'n més",
-    newPhotos: 'Fotos noves afegides',
-    admTitle: 'Administrador',
-    admLoginBtn: 'Entrar',
-    admHint: 'Mode admin actiu. Prem ✕ en les fotos per eliminar-les.',
-    admLogout: 'Tancar sessió',
-    admClose: 'Tancar',
-    admErr: 'Contrasenya incorrecta',
-    delConfirm: 'Eliminar aquesta foto?',
-    errEmpty: 'Selecciona al menys una foto',
-    errNet: 'Error de xarxa. Comprova la connexió.',
-    galEnd: '· fi ·',
+    galTitle: 'Les fotos de la boda', galSub: 'Tot el que heu compartit',
+    galEmpty: 'Encara no hi ha fotos.\nFes la primera!', galError: 'No s\'han pogut carregar les fotos.', galRetry: 'Tornar a provar',
+    loadMore: 'Veure\'n més', galEnd: '· fi ·',
+    newPhotos: function (n) { return n + (n === 1 ? ' foto nova' : ' fotos noves'); },
+    admTitle: 'Administrador', admLoginBtn: 'Entrar', admHint: 'Mode admin actiu. Prem ✕ en les fotos (o «Eliminar» en obrir-les) per a esborrar-les.',
+    admLogout: 'Tancar sessió', admClose: 'Tancar', admErr: 'Contrasenya incorrecta', admNet: 'Error de connexió',
+    delConfirm: 'Eliminar aquesta foto/vídeo? No es pot desfer.', delBtn: 'Eliminar', delErr: 'No s\'ha pogut eliminar',
+    download: '⬇ Descarregar original', notPlayable: 'Aquest navegador no pot mostrar aquest format. Pots descarregar l\'original.',
+    loadingOrig: 'Carregant original...',
+    errEmpty: 'Selecciona almenys una foto o vídeo',
+    errTooBig: function (names) { return 'Massa grans (màx. 2 GB): ' + names; },
+    errType: function (names) { return 'Format no admès: ' + names; },
+    errSome: function (n) { return n + (n === 1 ? ' arxiu no s\'ha pogut pujar.' : ' arxius no s\'han pogut pujar.') + '\nComprova la connexió i torna a provar.'; },
+    partialOk: function (n) { return n + ' pujats correctament ✓'; },
     footer: 'Fet amb amor per a la nostra boda  ·  N & S  ·  12·12·2026',
-    privacyNote: '🔒 Si hi ha menors a les fotos, tranquil·la/tranquil. Aquesta web la gestionem nosaltres i les fotos no es publicaran en cap xarxa social. Et demanem, però, que tingues cura si les comparteixes tu per altres canals 💛',
+    privacyNote: '🔒 Si hi ha menors a les fotos, tranquil·la/tranquil: aquesta web la gestionem nosaltres, només la veu qui té el codi QR i les fotos no es publicaran en xarxes socials. Et demanem, però, que tingues cura si les comparteixes tu per altres canals 💛',
+    leave: 'Encara s\'estan pujant arxius. Segur que vols eixir?',
   },
   es: {
-    venue: 'Hotel Las Arenas · Valencia',
-    cardTitle: 'Tus fotos',
-    cardSub: 'Comparte los momentos que has vivido. Los guardamos para siempre 💚',
-    namePlaceholder: 'Tu nombre',
-    dropText: '<strong>Arrastra fotos o vídeos aquí</strong><br>o usa los botones de abajo',
-    lblCam: 'Cámara', lblGal: 'Galería',
-    lblSubmit: 'Subir',
+    cardTitle: 'Tus fotos', cardSub: 'Comparte los momentos que has vivido. Los guardamos para siempre 💚',
+    namePlaceholder: 'Tu nombre (opcional)', dropText: '<strong>Arrastra fotos o vídeos aquí</strong><br>o usa los botones',
+    lblCam: 'Hacer foto o vídeo', lblGal: 'Galería', lblSubmit: 'Subir', lblRetry: 'Reintentar',
     commentPlaceholder: 'Añade un comentario (opcional)...',
-    filesSel: 'archivos seleccionados',
-    uploading: 'Subiendo', of: 'de', done: '¡Listo!',
-    sucTitle: '¡Gracias! 💚',
-    sucBody: 'Tus fotos ya forman parte de nuestro recuerdo especial. Muchas gracias por compartirlas con nosotros.',
+    filesSel: function (n, s) { return n + (n === 1 ? ' archivo' : ' archivos') + ' · ' + s; },
+    uploading: function (d, n, p) { return 'Subiendo ' + d + ' de ' + n + ' · ' + p + '%'; },
+    preparing: 'Preparando...', done: '¡Listo!',
+    keepOpen: 'No cierres esta página ni bloquees el móvil hasta que termine 🙏',
+    sucTitle: '¡Gracias! 💚', sucBody: 'Tus fotos ya forman parte de nuestro recuerdo. ¡Muchas gracias por compartirlas!',
     btnAgain: 'Subir más fotos',
-    galTitle: 'Las fotos de la boda',
-    galSub: 'Todo lo que habéis compartido',
-    galEmpty: 'Aún no hay fotos.\n¡Haz la primera!',
-    galLoading: 'Cargando...',
-    loadMore: 'Ver más',
-    newPhotos: 'Fotos nuevas añadidas',
-    admTitle: 'Administrador',
-    admLoginBtn: 'Entrar',
-    admHint: 'Modo admin activo. Pulsa ✕ en las fotos para eliminarlas.',
-    admLogout: 'Cerrar sesión',
-    admClose: 'Cerrar',
-    admErr: 'Contraseña incorrecta',
-    delConfirm: '¿Eliminar esta foto?',
-    errEmpty: 'Selecciona al menos una foto',
-    errNet: 'Error de red. Comprueba la conexión.',
-    galEnd: '· fin ·',
+    galTitle: 'Las fotos de la boda', galSub: 'Todo lo que habéis compartido',
+    galEmpty: 'Aún no hay fotos.\n¡Sube la primera!', galError: 'No se han podido cargar las fotos.', galRetry: 'Reintentar',
+    loadMore: 'Ver más', galEnd: '· fin ·',
+    newPhotos: function (n) { return n + (n === 1 ? ' foto nueva' : ' fotos nuevas'); },
+    admTitle: 'Administrador', admLoginBtn: 'Entrar', admHint: 'Modo admin activo. Pulsa ✕ en las fotos (o «Eliminar» al abrirlas) para borrarlas.',
+    admLogout: 'Cerrar sesión', admClose: 'Cerrar', admErr: 'Contraseña incorrecta', admNet: 'Error de conexión',
+    delConfirm: '¿Eliminar esta foto/vídeo? No se puede deshacer.', delBtn: 'Eliminar', delErr: 'No se ha podido eliminar',
+    download: '⬇ Descargar original', notPlayable: 'Este navegador no puede mostrar este formato. Puedes descargar el original.',
+    loadingOrig: 'Cargando original...',
+    errEmpty: 'Selecciona al menos una foto o vídeo',
+    errTooBig: function (names) { return 'Demasiado grandes (máx. 2 GB): ' + names; },
+    errType: function (names) { return 'Formato no admitido: ' + names; },
+    errSome: function (n) { return n + (n === 1 ? ' archivo no se ha podido subir.' : ' archivos no se han podido subir.') + '\nComprueba la conexión y pulsa Reintentar.'; },
+    partialOk: function (n) { return n + ' subidos correctamente ✓'; },
     footer: 'Hecho con amor para nuestra boda  ·  N & S  ·  12·12·2026',
-    privacyNote: '🔒 Si hay menores en las fotos, no te preocupes. Esta web la gestionamos nosotros y las fotos no se publicarán en redes sociales. Solo te pedimos que tengas cuidado si las compartes tú por otros canales 💛',
+    privacyNote: '🔒 Si hay menores en las fotos, tranquilos: esta web la gestionamos nosotros, solo la ve quien tiene el código QR y las fotos no se publicarán en redes sociales. Solo os pedimos un poco de cuidado si las compartís vosotros por otros canales 💛',
+    leave: 'Todavía se están subiendo archivos. ¿Seguro que quieres salir?',
   },
   en: {
-    venue: 'Hotel Las Arenas · Valencia',
-    cardTitle: 'Your photos',
-    cardSub: "Share the moments you've lived. We'll keep them forever 💚",
-    namePlaceholder: 'Your name',
-    dropText: '<strong>Drag photos or videos here</strong><br>or use the buttons below',
-    lblCam: 'Camera', lblGal: 'Gallery',
-    lblSubmit: 'Upload',
+    cardTitle: 'Your photos', cardSub: "Share the moments you've lived. We'll keep them forever 💚",
+    namePlaceholder: 'Your name (optional)', dropText: '<strong>Drag photos or videos here</strong><br>or use the buttons',
+    lblCam: 'Take photo or video', lblGal: 'Gallery', lblSubmit: 'Upload', lblRetry: 'Retry',
     commentPlaceholder: 'Add a comment (optional)...',
-    filesSel: 'files selected',
-    uploading: 'Uploading', of: 'of', done: 'Done!',
-    sucTitle: 'Thank you! 💚',
-    sucBody: "Your photos are now part of our special memory. Thank you so much for sharing them.",
+    filesSel: function (n, s) { return n + (n === 1 ? ' file' : ' files') + ' · ' + s; },
+    uploading: function (d, n, p) { return 'Uploading ' + d + ' of ' + n + ' · ' + p + '%'; },
+    preparing: 'Preparing...', done: 'Done!',
+    keepOpen: "Please don't close this page or lock your phone until it finishes 🙏",
+    sucTitle: 'Thank you! 💚', sucBody: 'Your photos are now part of our memories. Thank you so much for sharing them!',
     btnAgain: 'Upload more',
-    galTitle: 'Wedding Photos',
-    galSub: "Everything you've shared",
-    galEmpty: 'No photos yet.\nBe the first!',
-    galLoading: 'Loading...',
-    loadMore: 'Load more',
-    newPhotos: 'New photos added',
-    admTitle: 'Admin',
-    admLoginBtn: 'Login',
-    admHint: 'Admin mode active. Tap ✕ on photos to delete them.',
-    admLogout: 'Log out',
-    admClose: 'Close',
-    admErr: 'Wrong password',
-    delConfirm: 'Delete this photo?',
-    errEmpty: 'Select at least one photo',
-    errNet: 'Network error. Check your connection.',
-    galEnd: '· end ·',
+    galTitle: 'Wedding photos', galSub: "Everything you've shared",
+    galEmpty: 'No photos yet.\nBe the first!', galError: "Couldn't load the photos.", galRetry: 'Retry',
+    loadMore: 'Load more', galEnd: '· end ·',
+    newPhotos: function (n) { return n + (n === 1 ? ' new photo' : ' new photos'); },
+    admTitle: 'Admin', admLoginBtn: 'Log in', admHint: 'Admin mode on. Tap ✕ on a photo (or “Delete” when open) to remove it.',
+    admLogout: 'Log out', admClose: 'Close', admErr: 'Wrong password', admNet: 'Connection error',
+    delConfirm: 'Delete this photo/video? This cannot be undone.', delBtn: 'Delete', delErr: 'Could not delete',
+    download: '⬇ Download original', notPlayable: "This browser can't display this format. You can download the original.",
+    loadingOrig: 'Loading original...',
+    errEmpty: 'Select at least one photo or video',
+    errTooBig: function (names) { return 'Too large (max 2 GB): ' + names; },
+    errType: function (names) { return 'Unsupported format: ' + names; },
+    errSome: function (n) { return n + (n === 1 ? " file couldn't be uploaded." : " files couldn't be uploaded.") + '\nCheck your connection and tap Retry.'; },
+    partialOk: function (n) { return n + ' uploaded ✓'; },
     footer: 'Made with love for our wedding  ·  N & S  ·  12·12·2026',
-    privacyNote: "🔒 If there are children in any photos, don't worry. This site is managed by us and photos won't be shared on social media. Just be mindful if you share them yourself through other channels 💛",
+    privacyNote: "🔒 If there are children in any photos, don't worry: we run this site ourselves, only people with the QR code can see it, and photos won't be posted on social media. Just be mindful if you share them yourself through other channels 💛",
+    leave: 'Files are still uploading. Leave anyway?',
   }
 };
 
 function detectLang() {
   var langs = navigator.languages || [navigator.language || 'es'];
   for (var i = 0; i < langs.length; i++) {
-    var c = langs[i].toLowerCase().split('-')[0];
+    var c = String(langs[i]).toLowerCase().split('-')[0];
     if (c === 'ca' || c === 'va') return 'ca';
-    if (c === 'en') return 'en';
     if (c === 'es') return 'es';
+    if (c === 'en') return 'en';
   }
   return 'es';
 }
 var lang = detectLang();
 var t = T[lang];
+document.documentElement.lang = lang;
+
+function $(id) { return document.getElementById(id); }
+function setText(id, s) { $(id).textContent = s; }
 
 function applyUI() {
-  // venue-line now embedded in SVG logo
-  document.getElementById('card-title').textContent         = t.cardTitle;
-  document.getElementById('card-sub').textContent           = t.cardSub;
-  document.getElementById('name-input').placeholder         = t.namePlaceholder;
-  document.getElementById('drop-text').innerHTML            = t.dropText;
-  document.getElementById('lbl-cam').textContent            = t.lblCam;
-  document.getElementById('lbl-gal').textContent            = t.lblGal;
-  document.getElementById('lbl-submit').textContent         = t.lblSubmit;
-  document.getElementById('comment-input').placeholder      = t.commentPlaceholder;
-  document.getElementById('suc-title').textContent          = t.sucTitle;
-  document.getElementById('suc-body').textContent           = t.sucBody;
-  document.getElementById('btn-again').textContent          = t.btnAgain;
-  document.getElementById('gal-title').textContent          = t.galTitle;
-  document.getElementById('gal-sub').textContent            = t.galSub;
-  document.getElementById('gallery-loading').textContent    = t.galLoading;
-  var gEnd = document.getElementById('gal-end');
-  if (gEnd) gEnd.textContent = t.galEnd || '· fin ·';
-  document.getElementById('new-photos-label').textContent   = t.newPhotos;
-  document.getElementById('adm-title').textContent          = t.admTitle;
-  document.getElementById('adm-login-btn').textContent      = t.admLoginBtn;
-  document.getElementById('adm-hint').textContent           = t.admHint;
-  document.getElementById('adm-logout-btn').textContent     = t.admLogout;
-  document.getElementById('adm-close-btn').textContent      = t.admClose;
-  document.getElementById('footer-txt').textContent         = t.footer;
-  document.getElementById('privacy-note').textContent       = t.privacyNote;
+  setText('card-title', t.cardTitle);
+  setText('card-sub', t.cardSub);
+  $('name-input').placeholder = t.namePlaceholder;
+  $('drop-text').innerHTML = t.dropText;
+  setText('lbl-cam', t.lblCam);
+  setText('lbl-gal', t.lblGal);
+  setText('lbl-submit', t.lblSubmit);
+  $('comment-input').placeholder = t.commentPlaceholder;
+  setText('suc-title', t.sucTitle);
+  setText('suc-body', t.sucBody);
+  setText('btn-again', t.btnAgain);
+  setText('gal-title', t.galTitle);
+  setText('gal-sub', t.galSub);
+  setText('gal-end', t.galEnd);
+  setText('btn-load-more', t.loadMore);
+  setText('adm-title', t.admTitle);
+  setText('adm-login-btn', t.admLoginBtn);
+  setText('adm-hint', t.admHint);
+  setText('adm-logout-btn', t.admLogout);
+  setText('adm-close-btn', t.admClose);
+  setText('footer-txt', t.footer);
+  setText('privacy-note', t.privacyNote);
+  setText('progress-warn', t.keepOpen);
+  setText('lb-download', t.download);
+  setText('lb-del', t.delBtn);
 }
 
 /* ═══════════════════════════════════════════
-   PERSISTENT NAME
+   HELPERS
 ═══════════════════════════════════════════ */
-var nameInput = document.getElementById('name-input');
-try { nameInput.value = localStorage.getItem('boda_name') || ''; } catch(e) {}
-nameInput.addEventListener('change', function() {
-  try { localStorage.setItem('boda_name', nameInput.value.trim()); } catch(e) {}
-});
+function fmtBytes(b) {
+  if (b < 1024 * 1024) return Math.max(1, Math.round(b / 1024)) + ' KB';
+  if (b < 1024 * 1024 * 1024) return (b / 1024 / 1024).toFixed(b < 10 * 1024 * 1024 ? 1 : 0) + ' MB';
+  return (b / 1024 / 1024 / 1024).toFixed(2) + ' GB';
+}
+function isVideoFile(f) { return (f.type && f.type.indexOf('video/') === 0) || VIDEO_EXT.test(f.name || ''); }
+function isImageFile(f) { return (f.type && f.type.indexOf('image/') === 0) || IMAGE_EXT.test(f.name || ''); }
+function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
-/* ═══════════════════════════════════════════
-   UPLOAD STATE
-═══════════════════════════════════════════ */
-var selectedFiles = [];
-var newlyUploadedKeys = [];
-
-function triggerCam() { document.getElementById('input-cam').click(); }
-function triggerGal() { document.getElementById('input-gal').click(); }
-
-document.getElementById('input-cam').addEventListener('change', function(e) { addFiles(e.target.files); });
-document.getElementById('input-gal').addEventListener('change', function(e) { addFiles(e.target.files); });
-
-// Drag & drop (desktop)
-var dz = document.getElementById('drop-zone');
-dz.addEventListener('click', triggerGal);
-dz.addEventListener('dragover', function(e) { e.preventDefault(); dz.classList.add('drag-over'); });
-dz.addEventListener('dragleave', function() { dz.classList.remove('drag-over'); });
-dz.addEventListener('drop', function(e) {
-  e.preventDefault();
-  dz.classList.remove('drag-over');
-  addFiles(e.dataTransfer.files);
-});
-
-function addFiles(fileList) {
-  if (!fileList || !fileList.length) return;
-  for (var i = 0; i < fileList.length; i++) selectedFiles.push(fileList[i]);
-  renderPreviews();
+function fetchT(url, opts, ms) {
+  opts = opts || {};
+  var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  if (ctrl) opts.signal = ctrl.signal;
+  var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms || 20000);
+  return fetch(url, opts).then(function (r) { clearTimeout(timer); return r; },
+    function (e) { clearTimeout(timer); throw e; });
 }
 
-function removeFile(i) {
-  selectedFiles.splice(i, 1);
-  renderPreviews();
-}
-
-function renderPreviews() {
-  var strip = document.getElementById('preview-strip');
-  var count = document.getElementById('preview-count');
-  var btn   = document.getElementById('btn-submit');
-  var cw    = document.getElementById('comment-wrap');
-
-  strip.innerHTML = '';
-  if (!selectedFiles.length) {
-    strip.classList.remove('show');
-    count.classList.remove('show');
-    btn.classList.remove('show');
-    cw.classList.remove('show');
-    return;
-  }
-
-  selectedFiles.forEach(function(f, i) {
-    var url  = URL.createObjectURL(f);
-    var wrap = document.createElement('div');
-    wrap.className = 'preview-thumb-wrap';
-    var isVid = f.type && f.type.indexOf('video/') === 0;
-    var media = document.createElement(isVid ? 'video' : 'img');
-    media.src = url;
-    if (isVid) { media.muted = true; media.setAttribute('playsinline', ''); }
-    wrap.appendChild(media);
-    var rm = document.createElement('button');
-    rm.className = 'preview-thumb-remove';
-    rm.textContent = '✕';
-    rm.onclick = function(e) { e.stopPropagation(); removeFile(i); };
-    wrap.appendChild(rm);
-    strip.appendChild(wrap);
-  });
-
-  strip.classList.add('show');
-  count.textContent = selectedFiles.length + ' ' + t.filesSel;
-  count.classList.add('show');
-  btn.classList.add('show');
-  cw.classList.add('show');
-  setStatus('', '');
-}
-
-function startUpload() {
-  if (!selectedFiles.length) { setStatus(t.errEmpty, 'err'); return; }
-  var btn = document.getElementById('btn-submit');
-  btn.disabled = true;
-
-  var authorName = nameInput.value.trim();
-  if (authorName) { try { localStorage.setItem('boda_name', authorName); } catch(e) {} }
-  var comment = document.getElementById('comment-input').value.trim();
-
-  document.getElementById('progress-wrap').classList.add('show');
-
-  var total = selectedFiles.length;
-  var done  = 0;
-  var errors = 0;
-  newlyUploadedKeys = [];
-
-  function next() {
-    if (done >= total) {
-      setProgress(total, total, '');
-      btn.disabled = false;
-      if (errors === 0) {
-        // Insert new photos directly into gallery
-        insertNewPhotos();
-        showSuccess();
-      } else {
-        setStatus(t.errNet, 'err');
-        document.getElementById('progress-wrap').classList.remove('show');
-      }
-      return;
-    }
-    var file = selectedFiles[done];
-    setProgress(done, total, file.name, 0);
-    uploadOne(file, authorName, comment, function(err, key) {
-      if (!err && key) newlyUploadedKeys.push({ key: key, author: authorName, comment: comment });
-      else if (err) errors++;
-      done++;
-      next();
-    }, function(pct) {
-      // Progreso real del archivo actual dentro del total
-      setProgress(done, total, file.name, pct);
+// Reintenta errores de red/5xx; los 4xx (salvo 404/408/429) son definitivos
+function withRetry(fn, tries, label) {
+  var delays = [1000, 3000, 6000, 10000];
+  var attempt = 0;
+  function run() {
+    attempt++;
+    return fn().catch(function (e) {
+      if (e && e.permanent) throw e;
+      if (attempt >= tries) throw e;
+      console.warn('[' + label + '] intento ' + attempt + ' fallido:', e && e.message);
+      return sleep(delays[attempt - 1] || 10000).then(run);
     });
   }
-  next();
+  return run();
+}
+function httpError(res, what) {
+  var e = new Error(what + '-' + res.status);
+  e.status = res.status;
+  e.permanent = res.status >= 400 && res.status < 500 && [404, 408, 429].indexOf(res.status) === -1;
+  return e;
 }
 
-/* ═══════════════════════════════════════════════════════════════════
-   uploadOne — Presigned URL (browser → R2 directo)
-   ─ El Worker solo genera la URL firmada (< 2 ms CPU, sin pasar el
-     archivo por él). El browser sube el archivo directo a R2.
-   ─ Reintentos automáticos con backoff exponencial (máx 3 intentos).
-   ─ onProgress(0-100) para la barra de progreso real.
-   ═══════════════════════════════════════════════════════════════════ */
-function uploadOne(file, author, comment, cb, onProgress) {
-  var MAX_RETRIES  = 3;
-  var RETRY_DELAYS = [1000, 2000, 4000]; // ms entre reintentos
-  var attempt      = 0;
+function fileUrl(key) { return WORKER + '/file?key=' + encodeURIComponent(key); }
+function origUrl(key, dl) { return WORKER + '/original?key=' + encodeURIComponent(key) + (dl ? '&dl=1' : ''); }
 
-  function tryUpload() {
-    attempt++;
-
-    // ── 1. Pedir Presigned URL al Worker ─────────────────────────
-    var presignUrl = WORKER + '/presign'
-      + '?name='    + encodeURIComponent(file.name)
-      + '&type='    + encodeURIComponent(file.type || 'application/octet-stream')
-      + (author  ? '&author='  + encodeURIComponent(author)  : '')
-      + (comment ? '&comment=' + encodeURIComponent(comment) : '');
-
-    var pxhr = new XMLHttpRequest();
-    pxhr.open('GET', presignUrl);
-    pxhr.timeout = 15000; // 15 s para obtener la URL
-    pxhr.onload = function() {
-      if (pxhr.status !== 200) { return handleError('presign-' + pxhr.status); }
-      var resp;
-      try { resp = JSON.parse(pxhr.responseText); } catch(e) { return handleError('presign-parse'); }
-      if (!resp.ok || !resp.url) { return handleError('presign-nok'); }
-
-      // ── 2. PUT directo a R2 con la Presigned URL ───────────────
-      var uxhr = new XMLHttpRequest();
-      uxhr.open('PUT', resp.url);
-
-      // Content-Type (necesario para que R2 no ponga octet-stream)
-      uxhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
-
-      // Headers de metadata que R2 requiere firmados
-      if (resp.metaHeaders) {
-        Object.keys(resp.metaHeaders).forEach(function(h) {
-          uxhr.setRequestHeader(h, resp.metaHeaders[h]);
-        });
+/* ═══════════════════════════════════════════
+   MINIATURAS (generadas en el navegador)
+═══════════════════════════════════════════ */
+function canvasToJpeg(source, w, h) {
+  return new Promise(function (resolve) {
+    try {
+      var scale = Math.min(1, THUMB_MAX / Math.max(w, h));
+      var cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+      var c = document.createElement('canvas');
+      c.width = cw; c.height = ch;
+      var ctx = c.getContext('2d');
+      ctx.fillStyle = '#ede6d6';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.drawImage(source, 0, 0, cw, ch);
+      if (c.toBlob) {
+        c.toBlob(function (b) { c.width = c.height = 0; resolve(b && b.size > 100 ? b : null); }, 'image/jpeg', 0.8);
+      } else {
+        var d = c.toDataURL('image/jpeg', 0.8), bin = atob(d.split(',')[1]), arr = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+        resolve(new Blob([arr], { type: 'image/jpeg' }));
       }
+    } catch (e) { resolve(null); }
+  });
+}
 
-      // Timeout generoso para vídeos grandes (10 min)
-      uxhr.timeout = 600000;
-
-      // Progreso real (upload)
-      if (onProgress) {
-        uxhr.upload.onprogress = function(e) {
-          if (e.lengthComputable) onProgress(Math.round(e.loaded / e.total * 100));
-        };
-      }
-
-      uxhr.onload = function() {
-        // R2 devuelve 200 en PUT presignado exitoso
-        if (uxhr.status === 200 || uxhr.status === 204) {
-          if (onProgress) onProgress(100);
-          cb(null, resp.key);
-        } else {
-          handleError('r2-put-' + uxhr.status);
-        }
-      };
-      uxhr.onerror   = function() { handleError('r2-network'); };
-      uxhr.ontimeout = function() { handleError('r2-timeout'); };
-      uxhr.send(file); // enviamos el File directamente — sin FileReader
+function makeImageThumb(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    var finished = false;
+    function finish(b) { if (finished) return; finished = true; clearTimeout(to); URL.revokeObjectURL(url); img.src = ''; resolve(b); }
+    var to = setTimeout(function () { finish(null); }, 20000);
+    img.onload = function () {
+      var w = img.naturalWidth, h = img.naturalHeight;
+      if (!w || !h) return finish(null);
+      canvasToJpeg(img, w, h).then(finish);
     };
-    pxhr.onerror   = function() { handleError('presign-network'); };
-    pxhr.ontimeout = function() { handleError('presign-timeout'); };
-    pxhr.send();
-  }
-
-  function handleError(reason) {
-    if (attempt < MAX_RETRIES) {
-      var delay = RETRY_DELAYS[attempt - 1] || 4000;
-      console.warn('[upload] intento ' + attempt + ' fallido (' + reason + '), reintentando en ' + delay + 'ms...');
-      setTimeout(tryUpload, delay);
-    } else {
-      console.error('[upload] 3 intentos fallidos. Último error: ' + reason);
-      cb(new Error(reason));
-    }
-  }
-
-  tryUpload();
+    img.onerror = function () { finish(null); };
+    img.src = url;
+  });
 }
 
-function setProgress(done, total, name, filePct) {
-  // Progreso global: archivos completados + porcentaje del actual
-  filePct = filePct || 0;
-  var globalPct = total ? Math.round(((done + filePct / 100) / total) * 100) : 0;
-  document.getElementById('progress-fill').style.width = globalPct + '%';
-  document.getElementById('progress-label').textContent = done < total
-    ? t.uploading + ' ' + (done + 1) + ' ' + t.of + ' ' + total + ' (' + filePct + '%)'
-    : t.done;
+function makeVideoThumb(file) {
+  return new Promise(function (resolve) {
+    var url = URL.createObjectURL(file);
+    var v = document.createElement('video');
+    var finished = false, drawn = false;
+    function finish(b) {
+      if (finished) return; finished = true; clearTimeout(to);
+      try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {}
+      URL.revokeObjectURL(url); resolve(b);
+    }
+    var to = setTimeout(function () { finish(null); }, 15000);
+    function draw() {
+      if (drawn || finished) return;
+      if (!v.videoWidth || !v.videoHeight) return;
+      drawn = true;
+      canvasToJpeg(v, v.videoWidth, v.videoHeight).then(finish);
+    }
+    v.muted = true; v.defaultMuted = true; v.playsInline = true;
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', '');
+    v.preload = 'auto';
+    v.addEventListener('loadeddata', function () {
+      var d = v.duration;
+      var tgt = (isFinite(d) && d > 0) ? Math.min(1, d * 0.1) : 0.1;
+      try { v.currentTime = tgt; } catch (e) { draw(); }
+    });
+    v.addEventListener('seeked', function () { setTimeout(draw, 60); });
+    v.addEventListener('error', function () { finish(null); });
+    // Safari iOS a veces no pinta fotogramas sin play(): plan B a los 3 s
+    setTimeout(function () {
+      if (finished || drawn) return;
+      var p = v.play();
+      if (p && p.then) p.then(function () { setTimeout(function () { v.pause(); draw(); }, 250); }, function () {});
+    }, 3000);
+    v.src = url;
+    v.load();
+  });
+}
+
+var thumbQueue = Promise.resolve();
+function queueThumb(entry) {
+  // Una a una para no saturar la memoria del móvil
+  entry.thumbPromise = thumbQueue = thumbQueue.then(function () {
+    if (entry.removed) return null;
+    return (entry.isVideo ? makeVideoThumb(entry.file) : makeImageThumb(entry.file));
+  }).then(function (b) {
+    entry.thumb = b;
+    if (b && !entry.removed) renderEntryThumb(entry);
+    return b;
+  }, function () { entry.thumb = null; return null; });
+}
+
+/* ═══════════════════════════════════════════
+   NOMBRE PERSISTENTE
+═══════════════════════════════════════════ */
+var nameInput = $('name-input');
+try { nameInput.value = localStorage.getItem('boda_name') || ''; } catch (e) {}
+nameInput.addEventListener('change', function () {
+  try { localStorage.setItem('boda_name', nameInput.value.trim()); } catch (e) {}
+});
+
+/* ═══════════════════════════════════════════
+   SELECCIÓN DE ARCHIVOS
+═══════════════════════════════════════════ */
+var entries = [];        // { id, file, isVideo, el, thumb, thumbPromise, status, loaded, removed }
+var entrySeq = 0;
+var uploading = false;
+
+$('btn-cam').addEventListener('click', function () { if (!uploading) $('input-cam').click(); });
+$('btn-gal').addEventListener('click', function () { if (!uploading) $('input-gal').click(); });
+$('input-cam').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+$('input-gal').addEventListener('change', function (e) { addFiles(e.target.files); e.target.value = ''; });
+
+var dz = $('drop-zone');
+dz.addEventListener('click', function () { if (!uploading) $('input-gal').click(); });
+dz.addEventListener('dragover', function (e) { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', function () { dz.classList.remove('drag-over'); });
+dz.addEventListener('drop', function (e) {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  if (!uploading) addFiles(e.dataTransfer.files);
+});
+
+function addFiles(list) {
+  if (!list || !list.length) return;
+  var tooBig = [], badType = [];
+  for (var i = 0; i < list.length; i++) {
+    var f = list[i];
+    if (!f || !f.size) continue;
+    if (!isVideoFile(f) && !isImageFile(f)) { badType.push(f.name); continue; }
+    if (f.size > MAX_BYTES) { tooBig.push(f.name + ' (' + fmtBytes(f.size) + ')'); continue; }
+    var dup = entries.some(function (x) { return x.file.name === f.name && x.file.size === f.size && x.file.lastModified === f.lastModified; });
+    if (dup) continue;
+    var entry = { id: ++entrySeq, file: f, isVideo: isVideoFile(f), status: 'pending', loaded: 0 };
+    entries.push(entry);
+    buildEntryEl(entry);
+    queueThumb(entry);
+  }
+  updateSelectionUI();
+  var msgs = [];
+  if (tooBig.length) msgs.push(t.errTooBig(tooBig.join(', ')));
+  if (badType.length) msgs.push(t.errType(badType.join(', ')));
+  setStatus(msgs.join('\n'), msgs.length ? 'err' : '');
+}
+
+function buildEntryEl(entry) {
+  var el = document.createElement('div');
+  el.className = 'pv';
+  var ph = document.createElement('div');
+  ph.className = 'pv-ph';
+  ph.innerHTML = '<span>' + (entry.isVideo ? '🎬' : '🖼️') + '</span><small></small>';
+  ph.querySelector('small').textContent = entry.file.name;
+  el.appendChild(ph);
+  if (entry.isVideo) {
+    var b = document.createElement('div'); b.className = 'pv-badge'; b.textContent = '▶ ' + fmtBytes(entry.file.size);
+    el.appendChild(b);
+  }
+  var rm = document.createElement('button');
+  rm.type = 'button'; rm.className = 'pv-rm'; rm.textContent = '✕'; rm.setAttribute('aria-label', 'Quitar');
+  rm.addEventListener('click', function (e) { e.stopPropagation(); removeEntry(entry); });
+  el.appendChild(rm);
+  entry.el = el; entry.rmBtn = rm;
+  $('preview-strip').appendChild(el);
+}
+
+function renderEntryThumb(entry) {
+  if (!entry.el || entry.thumbUrl) return;
+  entry.thumbUrl = URL.createObjectURL(entry.thumb);
+  var img = document.createElement('img');
+  img.alt = ''; img.src = entry.thumbUrl;
+  entry.el.insertBefore(img, entry.el.firstChild.nextSibling);
+}
+
+function removeEntry(entry) {
+  if (uploading) return;
+  entry.removed = true;
+  if (entry.thumbUrl) URL.revokeObjectURL(entry.thumbUrl);
+  if (entry.el && entry.el.parentNode) entry.el.parentNode.removeChild(entry.el);
+  entries = entries.filter(function (x) { return x !== entry; });
+  updateSelectionUI();
+}
+
+function setEntryState(entry, status, pct) {
+  entry.status = status;
+  var el = entry.el;
+  if (!el) return;
+  var bar = el.querySelector('.pv-bar'), st = el.querySelector('.pv-state');
+  if (status === 'uploading') {
+    if (!bar) { bar = document.createElement('div'); bar.className = 'pv-bar'; bar.innerHTML = '<i></i>'; el.appendChild(bar); }
+    bar.firstChild.style.width = (pct || 0) + '%';
+  } else if (bar) { bar.parentNode.removeChild(bar); }
+  if (status === 'done' || status === 'error') {
+    if (!st) { st = document.createElement('div'); st.className = 'pv-state'; el.appendChild(st); }
+    st.textContent = status === 'done' ? '✓' : '!';
+  } else if (st) { st.parentNode.removeChild(st); }
+  el.classList.toggle('done', status === 'done');
+  el.classList.toggle('error', status === 'error');
+}
+
+function updateSelectionUI() {
+  var has = entries.length > 0;
+  $('selection').hidden = !has;
+  if (!has) return;
+  var total = entries.reduce(function (a, x) { return a + x.file.size; }, 0);
+  setText('preview-count', t.filesSel(entries.length, fmtBytes(total)));
+  var anyError = entries.some(function (x) { return x.status === 'error'; });
+  setText('lbl-submit', anyError ? t.lblRetry + ' (' + entries.length + ')' : t.lblSubmit);
 }
 
 function setStatus(msg, cls) {
-  var el = document.getElementById('status-line');
-  el.textContent = msg;
+  var el = $('status-line');
+  el.textContent = msg || '';
   el.className = 'status-line' + (cls ? ' ' + cls : '');
 }
 
-/* ─── Insert new photos without reload ─── */
-function insertNewPhotos() {
-  if (!newlyUploadedKeys.length) return;
-  var grid = document.getElementById('gallery-grid');
-  var empty = grid.querySelector('.gallery-empty');
-  if (empty) empty.remove();
+/* ═══════════════════════════════════════════
+   SUBIDA
+═══════════════════════════════════════════ */
+function presign(file) {
+  return withRetry(function () {
+    return fetchT(WORKER + '/presign', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: file.name, type: file.type || '', size: file.size })
+    }, 20000).then(function (r) {
+      if (!r.ok) throw httpError(r, 'presign');
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok || !d.url) throw new Error('presign-bad');
+      return d;
+    });
+  }, 4, 'presign');
+}
 
-  // Prepend to galleryItems and DOM
-  var newItems = [];
-  for (var i = newlyUploadedKeys.length - 1; i >= 0; i--) {
-    var info = newlyUploadedKeys[i];
-    var item = {
-      key:     info.key,
-      author:  info.author,
-      comment: info.comment,
-      isVideo: /\.(mp4|mov|avi|webm|mkv|m4v)$/i.test(info.key)
+function putFile(url, file, contentType, onProgress) {
+  return new Promise(function (resolve, reject) {
+    var xhr = new XMLHttpRequest();
+    var last = Date.now();
+    var watchdog = setInterval(function () {
+      if (Date.now() - last > 60000) { xhr.abort(); }   // 60 s sin avanzar → reintento
+    }, 5000);
+    function done(fn, arg) { clearInterval(watchdog); fn(arg); }
+    xhr.open('PUT', url);
+    xhr.setRequestHeader('Content-Type', contentType);
+    xhr.upload.onprogress = function (e) {
+      last = Date.now();
+      if (e.lengthComputable) onProgress(e.loaded);
     };
-    galleryItems.unshift(item);
-    newItems.unshift(item);
-  }
+    xhr.onload = function () {
+      if (xhr.status >= 200 && xhr.status < 300) done(resolve);
+      else { var e = new Error('put-' + xhr.status); e.status = xhr.status; done(reject, e); }
+    };
+    xhr.onerror = function () { done(reject, new Error('put-network')); };
+    xhr.onabort = function () { done(reject, new Error('put-stalled')); };
+    xhr.ontimeout = function () { done(reject, new Error('put-timeout')); };
+    xhr.send(file);
+  });
+}
 
-  // Build and prepend DOM nodes
-  for (var j = 0; j < newItems.length; j++) {
-    var el = buildItem(newItems[j], j);
-    el.classList.add('new-item');
-    el.style.animationDelay = (j * 80) + 'ms';
-    if (grid.firstChild) {
-      grid.insertBefore(el, grid.firstChild);
-    } else {
-      grid.appendChild(el);
+function register(key, thumb, author, comment) {
+  var q = '?key=' + encodeURIComponent(key) +
+    (author ? '&author=' + encodeURIComponent(author) : '') +
+    (comment ? '&comment=' + encodeURIComponent(comment) : '');
+  return withRetry(function () {
+    return fetchT(WORKER + '/register' + q, {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/jpeg' },
+      body: thumb || new Blob([])
+    }, 30000).then(function (r) {
+      if (!r.ok) throw httpError(r, 'register');
+      return r.json();
+    }).then(function (d) {
+      if (!d || !d.ok || !d.item) throw new Error('register-bad');
+      return d.item;
+    });
+  }, 5, 'register');
+}
+
+function uploadEntry(entry, author, comment, onBytes) {
+  var file = entry.file;
+  setEntryState(entry, 'uploading', 0);
+  return Promise.resolve(entry.thumbPromise).then(function () {
+    // El PUT se reintenta con una URL firmada nueva cada vez
+    var attempt = 0;
+    function tryPut() {
+      attempt++;
+      entry.loaded = 0; onBytes();
+      return presign(file).then(function (p) {
+        return putFile(p.url, file, p.contentType, function (loaded) {
+          entry.loaded = loaded; onBytes();
+          setEntryState(entry, 'uploading', Math.round(loaded / file.size * 100));
+        }).then(function () { return p; });
+      }).catch(function (e) {
+        if (e && e.permanent) throw e;
+        if (attempt >= 4) throw e;
+        console.warn('[put] intento ' + attempt + ' fallido:', e && e.message);
+        return sleep([1500, 4000, 8000][attempt - 1] || 8000).then(tryPut);
+      });
     }
-  }
-
-  // Re-index existing items
-  reindexItems();
-
-  // Show notification bar
-  var bar = document.getElementById('new-photos-bar');
-  bar.classList.add('show');
-  setTimeout(function() { bar.classList.remove('show'); }, 5000);
+    return tryPut();
+  }).then(function (p) {
+    entry.loaded = file.size; onBytes();
+    return register(p.key, entry.thumb, author, comment);
+  }).then(function (item) {
+    entry.item = item;
+    setEntryState(entry, 'done');
+    return item;
+  }, function (e) {
+    console.warn('[upload] ' + file.name + ' →', e && e.message);
+    entry.loaded = 0; onBytes();
+    setEntryState(entry, 'error');
+    entry.error = e;
+    return null;
+  });
 }
 
-function scrollToNew() {
-  var first = document.querySelector('.gallery-item.new-item');
-  if (first) first.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  document.getElementById('new-photos-bar').classList.remove('show');
+var wakeLock = null;
+function keepAwake(on) {
+  try {
+    if (on && navigator.wakeLock && !wakeLock) {
+      navigator.wakeLock.request('screen').then(function (l) { wakeLock = l; }, function () {});
+    } else if (!on && wakeLock) { wakeLock.release(); wakeLock = null; }
+  } catch (e) {}
+}
+document.addEventListener('visibilitychange', function () {
+  if (uploading && document.visibilityState === 'visible') { wakeLock = null; keepAwake(true); }
+});
+window.addEventListener('beforeunload', function (e) {
+  if (uploading) { e.preventDefault(); e.returnValue = t.leave; return t.leave; }
+});
+
+function setUploadingUI(on) {
+  uploading = on;
+  $('btn-submit').disabled = on;
+  $('btn-cam').disabled = on;
+  $('btn-gal').disabled = on;
+  $('progress-wrap').hidden = !on;
+  $('comment-input').disabled = on;
+  entries.forEach(function (x) { if (x.rmBtn) x.rmBtn.hidden = on; });
+  keepAwake(on);
 }
 
-function reindexItems() {
-  var els = document.querySelectorAll('.gallery-item');
-  for (var i = 0; i < els.length; i++) {
-    els[i].dataset.idx = i;
+$('btn-submit').addEventListener('click', startUpload);
+
+function startUpload() {
+  if (uploading) return;
+  var queue = entries.filter(function (x) { return x.status !== 'done'; });
+  if (!queue.length) { setStatus(t.errEmpty, 'err'); return; }
+
+  var author = nameInput.value.trim().slice(0, 60);
+  try { if (author) localStorage.setItem('boda_name', author); } catch (e) {}
+  var comment = $('comment-input').value.trim().slice(0, 280);
+
+  setStatus('', '');
+  setUploadingUI(true);
+  queue.forEach(function (x) { setEntryState(x, 'pending'); });
+
+  var totalBytes = queue.reduce(function (a, x) { return a + x.file.size; }, 0);
+  var finished = 0;
+  function onBytes() {
+    var loaded = queue.reduce(function (a, x) { return a + (x.loaded || 0); }, 0);
+    var pct = totalBytes ? Math.min(100, Math.round(loaded / totalBytes * 100)) : 0;
+    $('progress-fill').style.width = pct + '%';
+    setText('progress-label', t.uploading(Math.min(finished + 1, queue.length), queue.length, pct));
   }
+  onBytes();
+
+  var idx = 0, ok = [];
+  function worker() {
+    if (idx >= queue.length) return Promise.resolve();
+    var entry = queue[idx++];
+    return uploadEntry(entry, author, comment, onBytes).then(function (item) {
+      finished++;
+      if (item) ok.push(item);
+      onBytes();
+      return worker();
+    });
+  }
+  var workers = [];
+  for (var w = 0; w < Math.min(UPLOAD_CONC, queue.length); w++) workers.push(worker());
+
+  Promise.all(workers).then(function () {
+    setUploadingUI(false);
+    if (ok.length) galleryPrepend(ok, true);
+    var failed = entries.filter(function (x) { return x.status === 'error'; });
+    // Quitamos de la selección lo que ya se ha subido (así no se duplica al reintentar)
+    entries.filter(function (x) { return x.status === 'done'; }).forEach(function (x) {
+      if (x.thumbUrl) URL.revokeObjectURL(x.thumbUrl);
+      if (x.el && x.el.parentNode) x.el.parentNode.removeChild(x.el);
+    });
+    entries = entries.filter(function (x) { return x.status !== 'done'; });
+    updateSelectionUI();
+    if (!failed.length) {
+      setText('progress-label', t.done);
+      showSuccess();
+    } else {
+      setStatus((ok.length ? t.partialOk(ok.length) + '\n' : '') + t.errSome(failed.length), 'err');
+    }
+  });
 }
 
 function showSuccess() {
-  document.getElementById('upload-card').style.display = 'none';
-  document.getElementById('success-card').classList.add('show');
-  // Scroll to gallery so they see their photos
-  setTimeout(function() {
-    document.getElementById('gallery-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
-  }, 400);
+  $('upload-card').hidden = true;
+  $('success-card').hidden = false;
+  $('comment-input').value = '';
+  setStatus('', '');
+  setTimeout(function () {
+    $('gallery-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, 700);
 }
 
-function resetUpload() {
-  selectedFiles = [];
-  newlyUploadedKeys = [];
-  document.getElementById('input-cam').value = '';
-  document.getElementById('input-gal').value = '';
-  document.getElementById('preview-strip').innerHTML = '';
-  document.getElementById('preview-strip').classList.remove('show');
-  document.getElementById('preview-count').classList.remove('show');
-  document.getElementById('btn-submit').classList.remove('show');
-  document.getElementById('comment-wrap').classList.remove('show');
-  document.getElementById('comment-input').value = '';
-  document.getElementById('progress-wrap').classList.remove('show');
-  document.getElementById('progress-fill').style.width = '0%';
-  document.getElementById('upload-card').style.display = 'block';
-  document.getElementById('success-card').classList.remove('show');
-  setStatus('', '');
-}
+$('btn-again').addEventListener('click', function () {
+  $('success-card').hidden = true;
+  $('upload-card').hidden = false;
+  $('progress-fill').style.width = '0%';
+  $('upload-card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
 
 /* ═══════════════════════════════════════════
-   GALLERY
+   GALERÍA
 ═══════════════════════════════════════════ */
-var galleryItems   = [];
-var galleryPage    = 0;
-var galRenderIdx   = 0;    // índice del próximo item a renderizar
-var galLoading     = false; // flag para evitar doble disparo del sentinel
-var imgObserver    = null;  // IntersectionObserver para lazy load de imágenes
-var sentinelObs    = null;  // IntersectionObserver del sentinel
+var gItems = [];          // items en orden (más nuevos primero)
+var gIds = {};
+var gCursor = null;
+var gDone = false;
+var gLoading = false;
+var gLoadedOnce = false;
+var pendingNew = [];
 
-/* ── Helper: URL segura sin doble encoding ── */
-function safeUrl(key) {
-  return WORKER + '/file?key=' + encodeURIComponent(key);
-}
-
-/* ── Helper: detectar vídeo por extensión (nunca por Content-Type) ── */
-function isVideoKey(key) {
-  return /\.(mp4|mov|avi|webm|mkv|m4v|3gp|ogv)$/i.test(key);
-}
-
-function decodeURISafe(s) {
-  try { return decodeURIComponent(s); } catch(e) { return s; }
-}
-
-function hideLoading() {
-  var el = document.getElementById('gallery-loading');
-  if (el) el.style.display = 'none';
-}
-
-/* ── Lazy load observer para imágenes (doble seguro para Safari iOS) ── */
-function getImgObserver() {
-  if (imgObserver) return imgObserver;
-  if (!('IntersectionObserver' in window)) return null;
-  imgObserver = new IntersectionObserver(function(entries) {
-    entries.forEach(function(e) {
-      if (!e.isIntersecting) return;
-      var el  = e.target;                        // puede ser wrap o img
-      var src = el.dataset.lazySrc || el.dataset.src;
-      if (src) {
-        // Si observamos el wrap, buscamos el img hijo; si observamos img, es él mismo
-        var img = (el.tagName === 'IMG') ? el : el.querySelector('img');
-        if (img && !img.src) {
-          img.src = src;
-          delete el.dataset.lazySrc;
-          delete el.dataset.src;
-        }
-      }
-      imgObserver.unobserve(el);
-    });
-  }, { rootMargin: '400px' });
-  return imgObserver;
-}
-
-/* ── Spinner / fin ── */
-function showSpinner(show) {
-  document.getElementById('gal-spinner').className = 'gal-spinner' + (show ? ' show' : '');
-}
-function showEnd(show) {
-  var el = document.getElementById('gal-end');
-  el.textContent = t.galEnd || '· fin ·';
-  el.className = 'gal-end' + (show ? ' show' : '');
-}
-
-/* ── Scroll infinito con sentinel ── */
-function initSentinelObserver() {
-  var sentinel = document.getElementById('gal-sentinel');
-  if (!sentinel || !('IntersectionObserver' in window)) return;
-  if (sentinelObs) sentinelObs.disconnect();
-
-  sentinelObs = new IntersectionObserver(function(entries) {
-    if (!entries[0].isIntersecting) return;
-    if (galLoading) return;
-    if (galRenderIdx >= galleryItems.length) return;
-    renderBatch();
-  }, { rootMargin: '200px' });
-
-  sentinelObs.observe(sentinel);
-}
-
-function loadGallery() {
-  var xhr = new XMLHttpRequest();
-  xhr.open('GET', WORKER + '/list');
-  xhr.onload = function() {
-    if (xhr.status !== 200) { hideLoading(); console.warn('[gallery] /list error', xhr.status); return; }
-    try {
-      var data = JSON.parse(xhr.responseText);
-      var keys = (data.keys || []).reverse();
-      var meta = data.meta || {};
-
-      // Detectar keys duplicadas
-      var seen = {};
-      var dups = 0;
-      keys.forEach(function(k) { if (seen[k]) dups++; seen[k] = true; });
-      if (dups) console.warn('[gallery] ' + dups + ' keys duplicadas detectadas');
-
-      galleryItems = [];
-      for (var i = 0; i < keys.length; i++) {
-        var k = keys[i];
-        galleryItems.push({
-          key:     k,
-          author:  meta[k] ? decodeURISafe(meta[k].author  || '') : '',
-          comment: meta[k] ? decodeURISafe(meta[k].comment || '') : '',
-          isVideo: isVideoKey(k)
-        });
-      }
-      console.log('[gallery] ' + galleryItems.length + ' items cargados (' +
-        galleryItems.filter(function(x){return x.isVideo;}).length + ' vídeos)');
-
-      galRenderIdx = 0;
-      var grid = document.getElementById('gallery-grid');
-      grid.innerHTML = '';
-      hideLoading();
-
-      if (galleryItems.length === 0) {
-        grid.innerHTML = '<div class="gallery-empty">' + t.galEmpty + '</div>';
-        showEnd(false); showSpinner(false);
-        return;
-      }
-
-      // Primera carga: PAGE_SIZE_INIT items
-      renderBatch(PAGE_SIZE_INIT);
-      initSentinelObserver();
-    } catch(e) { hideLoading(); console.error('[gallery] parse error', e); }
-  };
-  xhr.onerror = function() { hideLoading(); console.error('[gallery] error de red en /list'); };
-  xhr.send();
-}
-
-/* ── Renderiza un lote de items ── */
-function renderBatch(size) {
-  if (galLoading) return;
-  size = size || PAGE_SIZE_MORE;
-  var remaining = galleryItems.length - galRenderIdx;
-  if (remaining <= 0) { showSpinner(false); showEnd(true); return; }
-
-  galLoading = true;
-  showSpinner(true);
-  showEnd(false);
-
-  var end  = Math.min(galRenderIdx + size, galleryItems.length);
-  var grid = document.getElementById('gallery-grid');
-  var frag = document.createDocumentFragment();
-
-  for (var i = galRenderIdx; i < end; i++) {
-    frag.appendChild(buildItem(galleryItems[i], i));
-  }
-  grid.appendChild(frag);
-  galRenderIdx = end;
-
-  galLoading = false;
-  showSpinner(false);
-
-  if (galRenderIdx >= galleryItems.length) {
-    if (sentinelObs) sentinelObs.disconnect();
-    showEnd(true);
-  }
-}
-
-/* legacy alias */
-function renderPage(reset) {
-  if (reset) {
-    galRenderIdx = 0;
-    document.getElementById('gallery-grid').innerHTML = '';
-  }
-  renderBatch(PAGE_SIZE_INIT);
-}
-function loadMore() { renderBatch(PAGE_SIZE_MORE); }
-
-/* ─── Build gallery item (img or video thumbnail) ─── */
-function buildItem(item, idx) {
-  var url  = safeUrl(item.key);   // helper centralizado, evita doble encoding
-
+function itemEl(item) {
   var wrap = document.createElement('div');
-  wrap.className = 'gallery-item';
-  wrap.dataset.idx = idx;
+  wrap.className = 'g-item';
+  wrap.setAttribute('data-id', item.id);
 
-  if (item.isVideo) {
-    buildVideoThumb(wrap, url, item, idx);
-    var badge = document.createElement('div');
-    badge.className = 'video-badge';
-    badge.textContent = '▶';
-    wrap.appendChild(badge);
-  } else {
-    // ── Placeholder mientras carga ──────────────────────────────────
-    var ph = document.createElement('div');
-    ph.className = 'img-placeholder';
-    ph.textContent = '📷';
-    wrap.appendChild(ph);
+  var ph = document.createElement('div');
+  ph.className = 'g-ph';
+  ph.textContent = item.kind === 'video' ? '🎬' : '📷';
+  wrap.appendChild(ph);
 
-    // ── Imagen con lazy load via IntersectionObserver ───────────────
-    // La imagen se observa por el WRAP (que sí es visible), no por img,
-    // para evitar el bug de display:none que nunca intersecta.
+  if (item.thumb) {
     var img = document.createElement('img');
-    img.alt      = item.key.split('/').pop().split('_').slice(2).join('_') || item.key.split('/').pop();
+    img.alt = item.author ? '📷 ' + item.author : '';
     img.decoding = 'async';
-    // img.src se asigna más abajo, solo cuando el wrap entra en viewport
-
-    img.onload = function() {
-      ph.style.display = 'none';
-    };
-    img.onerror = function() {
-      ph.textContent = '⚠️';
-      ph.title = 'No se pudo cargar: ' + item.key;
-      console.warn('[gallery] error img:', item.key);
-    };
-
+    img.loading = 'lazy';
+    img.onload = function () { img.className = 'loaded'; };
+    img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
+    img.src = fileUrl(item.thumb);
     wrap.appendChild(img);
-
-    // Observar el WRAP (visible) en vez del img (podría ser invisible)
-    var obs = getImgObserver();
-    if (obs) {
-      wrap.dataset.lazySrc = url;   // guardamos en el wrap
-      obs.observe(wrap);            // el observer asigna img.src al detectar
-    } else {
-      img.src = url;                // fallback directo
-    }
   }
-
-  // Overlay con autor / comentario
-  if (item.author || item.comment) {
-    var ov = document.createElement('div');
-    ov.className = 'gallery-overlay';
-    if (item.author)  ov.innerHTML += '<div class="overlay-author">📷 ' + escHtml(item.author)  + '</div>';
-    if (item.comment) ov.innerHTML += '<div class="overlay-comment">'  + escHtml(item.comment) + '</div>';
-    wrap.appendChild(ov);
+  if (item.kind === 'video') {
+    var play = document.createElement('div');
+    play.className = 'g-play'; play.textContent = '▶';
+    wrap.appendChild(play);
   }
-
-  // Botón eliminar (admin)
+  if (item.author) {
+    var cap = document.createElement('div');
+    cap.className = 'g-cap'; cap.textContent = item.author;
+    wrap.appendChild(cap);
+  }
   var del = document.createElement('button');
-  del.className   = 'del-btn';
-  del.textContent = '✕';
-  del.onclick = function(e) { e.stopPropagation(); deleteItem(item.key, wrap, parseInt(wrap.dataset.idx)); };
+  del.type = 'button'; del.className = 'del-btn'; del.textContent = '✕';
+  del.addEventListener('click', function (e) { e.stopPropagation(); deleteItem(item.id); });
   wrap.appendChild(del);
 
-  wrap.addEventListener('click', function() { lbOpen(parseInt(wrap.dataset.idx)); });
+  wrap.addEventListener('click', function () {
+    var i = indexOfId(item.id);
+    if (i >= 0) lbOpen(i);
+  });
   return wrap;
 }
+function indexOfId(id) {
+  for (var i = 0; i < gItems.length; i++) if (gItems[i].id === id) return i;
+  return -1;
+}
 
-/* ─── Video preview en galería ────────────────────────────────────────
-   Estrategia: <video autoplay muted loop playsinline> visible en el grid.
-   Sin canvas, sin CORS canvas taint, funciona en todos los browsers.
-   ─ Mientras no ha cargado: placeholder crema con icono ▶
-   ─ Al entrar en viewport (IntersectionObserver): se asigna src y se
-     inicia el autoplay silenciado → el browser muestra frames reales.
-   ─ Si el vídeo dura >4 s, saltamos entre 3 puntos del vídeo cada 2 s
-     para dar un efecto de "slideshow" de previews.
-   ─ Al salir del viewport: pausamos y limpiamos src para ahorrar RAM/red.
-─────────────────────────────────────────────────────────────────────── */
-function buildVideoThumb(wrap, url, item, idx) {
-
-  // ── Placeholder crema con ▶ ───────────────────────────────────────
-  var placeholder = document.createElement('div');
-  placeholder.className = 'vid-placeholder';
-  placeholder.innerHTML =
-    '<div class="vid-placeholder-icon">▶</div>' +
-    '<div class="vid-placeholder-txt">vídeo</div>';
-  wrap.appendChild(placeholder);
-
-  var vid = null;
-  var slideTimer = null;
-  var loaded = false;
-
-  function startSlideshow() {
-    // Salta entre ~20%, ~50%, ~80% de la duración cada 2 s
-    var dur = vid.duration;
-    if (!dur || dur < 4) return; // vídeo muy corto → loop normal
-    var points = [dur * 0.15, dur * 0.50, dur * 0.80];
-    var pidx = 0;
-    slideTimer = setInterval(function() {
-      pidx = (pidx + 1) % points.length;
-      vid.currentTime = points[pidx];
-    }, 2200);
+function galleryMessage(text, retry) {
+  var grid = $('gallery-grid');
+  var m = grid.querySelector('.gallery-msg');
+  if (!text) { if (m) m.parentNode.removeChild(m); return; }
+  if (!m) { m = document.createElement('div'); m.className = 'gallery-msg'; grid.appendChild(m); }
+  m.textContent = text;
+  if (retry) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'btn-load-more'; b.textContent = t.galRetry;
+    b.addEventListener('click', function () { galleryMessage(''); loadPage(); });
+    m.appendChild(b);
   }
+}
 
-  function stopSlideshow() {
-    if (slideTimer) { clearInterval(slideTimer); slideTimer = null; }
-  }
+function updateGalleryFooter() {
+  $('gal-spinner').hidden = !gLoading;
+  $('gal-end').hidden = !(gDone && gItems.length > 0);
+  $('btn-load-more').hidden = gDone || gLoading || !gLoadedOnce || ('IntersectionObserver' in window);
+}
 
-  function activateVideo() {
-    if (loaded) {
-      // Ya cargado antes — sólo retomamos
-      vid.play().catch(function() {});
-      startSlideshow();
-      return;
-    }
-
-    vid = document.createElement('video');
-    vid.className  = 'vid-preview';
-    vid.muted      = true;
-    vid.setAttribute('playsinline', '');
-    vid.setAttribute('webkit-playsinline', '');
-    vid.loop       = true;
-    vid.preload    = 'auto';
-    vid.style.opacity = '0';
-    vid.style.transition = 'opacity .4s';
-
-    vid.addEventListener('loadeddata', function() {
-      // Primer frame disponible → ocultamos placeholder, mostramos vídeo
-      loaded = true;
-      placeholder.style.display = 'none';
-      vid.style.opacity = '1';
-      startSlideshow();
+function loadPage() {
+  if (gLoading || gDone) return Promise.resolve();
+  gLoading = true; updateGalleryFooter();
+  var url = WORKER + '/list?limit=' + PAGE_SIZE + (gCursor ? '&cursor=' + encodeURIComponent(gCursor) : '');
+  return withRetry(function () {
+    return fetchT(url, {}, 20000).then(function (r) {
+      if (!r.ok) throw httpError(r, 'list');
+      return r.json();
     });
-
-    vid.addEventListener('error', function() {
-      // Si falla (formato no soportado etc.) el placeholder queda visible
+  }, 3, 'list').then(function (d) {
+    gLoading = false; gLoadedOnce = true;
+    var grid = $('gallery-grid'), frag = document.createDocumentFragment();
+    (d.items || []).forEach(function (it) {
+      if (gIds[it.id]) return;
+      gIds[it.id] = true; gItems.push(it);
+      frag.appendChild(itemEl(it));
     });
+    grid.appendChild(frag);
+    gCursor = d.cursor || null;
+    gDone = !gCursor;
+    galleryMessage(gItems.length ? '' : t.galEmpty);
+    updateGalleryFooter();
+    // Si el sentinel sigue visible (pantallas grandes), seguimos cargando
+    if (!gDone) setTimeout(checkSentinel, 50);
+  }, function (e) {
+    gLoading = false; updateGalleryFooter();
+    console.error('[gallery] error', e && e.message);
+    if (!gItems.length) galleryMessage(t.galError, true);
+  });
+}
 
-    wrap.insertBefore(vid, wrap.firstChild);
-    vid.src = url;
-    vid.load();
-    vid.play().catch(function() {});
-  }
+function checkSentinel() {
+  var s = $('gal-sentinel');
+  var r = s.getBoundingClientRect();
+  if (r.top < (window.innerHeight || 800) + 600) loadPage();
+}
 
-  function deactivateVideo() {
-    stopSlideshow();
-    if (vid) {
-      vid.pause();
-      // Liberar memoria de red: en móvil es importante
-      vid.src = '';
-      vid.load();
-      vid.style.opacity = '0';
-      loaded = false;
-      placeholder.style.display = '';
-    }
-  }
-
-  // ── IntersectionObserver: activar al entrar en viewport ───────────
+function initInfiniteScroll() {
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries) {
-      if (entries[0].isIntersecting) {
-        activateVideo();
-      } else {
-        deactivateVideo();
-      }
-    }, { rootMargin: '100px', threshold: 0.1 });
-    io.observe(wrap);
-  } else {
-    // Fallback: activar directamente
-    activateVideo();
+    new IntersectionObserver(function (ents) {
+      if (ents[0].isIntersecting) loadPage();
+    }, { rootMargin: '600px 0px' }).observe($('gal-sentinel'));
   }
+  $('btn-load-more').addEventListener('click', function () { loadPage(); });
 }
 
-function escHtml(s) {
-  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-}
-
-/* ═══════════════════════════════════════════
-   AUTOMATED TESTS  (?test=1)
-   10 tests para detectar regresiones rápido.
-   Visible solo añadiendo ?test=1 a la URL.
-═══════════════════════════════════════════ */
-function runGalleryTests() {
-  var panel = document.getElementById('test-panel');
-  if (!panel) return;
-  panel.classList.add('show');
-
-  var list    = document.getElementById('test-list');
-  var summary = document.getElementById('test-summary');
-  list.innerHTML = '';
-  var passed = 0, failed = 0;
-
-  function test(id, label, fn) {
-    var li = document.createElement('li');
-    li.style.marginBottom = '4px';
-    try {
-      var result = fn();
-      if (result && result.then) {
-        // async test
-        result.then(function(ok) {
-          li.textContent = (ok ? '✅' : '❌') + ' ' + id + ': ' + label;
-          li.style.color = ok ? '#2d4a3e' : '#c00';
-          if (ok) passed++; else failed++;
-          summary.textContent = '✅ ' + passed + '  ❌ ' + failed;
-        }).catch(function(e) {
-          li.textContent = '❌ ' + id + ': ' + label + ' — ' + e.message;
-          li.style.color = '#c00'; failed++;
-          summary.textContent = '✅ ' + passed + '  ❌ ' + failed;
-        });
-        li.textContent = '⏳ ' + id + ': ' + label;
-      } else {
-        var ok = !!result;
-        li.textContent = (ok ? '✅' : '❌') + ' ' + id + ': ' + label;
-        li.style.color = ok ? '#2d4a3e' : '#c00';
-        if (ok) passed++; else failed++;
-      }
-    } catch(e) {
-      li.textContent = '❌ ' + id + ': ' + label + ' — ' + e.message;
-      li.style.color = '#c00'; failed++;
-    }
-    list.appendChild(li);
-    summary.textContent = '✅ ' + passed + '  ❌ ' + failed;
+function galleryPrepend(items, mine) {
+  var grid = $('gallery-grid');
+  var fresh = items.filter(function (it) { return it && !gIds[it.id]; });
+  if (!fresh.length) return 0;
+  // items vienen en cualquier orden: los ordenamos por id (más nuevos primero)
+  fresh.sort(function (a, b) { return a.id < b.id ? -1 : 1; });
+  for (var i = fresh.length - 1; i >= 0; i--) {
+    var it = fresh[i];
+    gIds[it.id] = true;
+    gItems.unshift(it);
+    var el = itemEl(it);
+    el.classList.add('new-item');
+    grid.insertBefore(el, grid.firstChild);
   }
-
-  /* T01 — Worker responde */
-  test('T01', 'Worker /list responde 200', function() {
-    return new Promise(function(res) {
-      var x = new XMLHttpRequest();
-      x.open('GET', WORKER + '/list'); x.timeout = 8000;
-      x.onload = function() { res(x.status === 200); };
-      x.onerror = x.ontimeout = function() { res(false); };
-      x.send();
-    });
-  });
-
-  /* T02 — /list devuelve keys array */
-  test('T02', '/list JSON tiene propiedad "keys"', function() {
-    return new Promise(function(res) {
-      var x = new XMLHttpRequest();
-      x.open('GET', WORKER + '/list'); x.timeout = 8000;
-      x.onload = function() {
-        try { var d = JSON.parse(x.responseText); res(Array.isArray(d.keys)); }
-        catch(e) { res(false); }
-      };
-      x.onerror = x.ontimeout = function() { res(false); };
-      x.send();
-    });
-  });
-
-  /* T03 — /presign genera URL firmada */
-  test('T03', '/presign devuelve URL de R2', function() {
-    return new Promise(function(res) {
-      var x = new XMLHttpRequest();
-      x.open('GET', WORKER + '/presign?name=test.jpg&type=image%2Fjpeg'); x.timeout = 8000;
-      x.onload = function() {
-        try {
-          var d = JSON.parse(x.responseText);
-          res(d.ok === true && typeof d.url === 'string' && d.url.indexOf('X-Amz') !== -1);
-        } catch(e) { res(false); }
-      };
-      x.onerror = x.ontimeout = function() { res(false); };
-      x.send();
-    });
-  });
-
-  /* T04 — CORS: Access-Control-Allow-Origin presente */
-  test('T04', 'Worker incluye CORS header', function() {
-    return new Promise(function(res) {
-      var x = new XMLHttpRequest();
-      x.open('GET', WORKER + '/list'); x.timeout = 8000;
-      x.onload = function() {
-        var h = x.getResponseHeader('Access-Control-Allow-Origin');
-        res(h === '*' || (h && h.length > 0));
-      };
-      x.onerror = x.ontimeout = function() { res(false); };
-      x.send();
-    });
-  });
-
-  /* T05 — isVideoKey detecta extensiones correctamente */
-  test('T05', 'isVideoKey detecta mp4/mov/webm (no jpg)', function() {
-    return isVideoKey('video.mp4') &&
-           isVideoKey('VIDEO.MOV') &&
-           isVideoKey('clip.WEBM') &&
-           !isVideoKey('foto.jpg') &&
-           !isVideoKey('imagen.png');
-  });
-
-  /* T06 — safeUrl no hace doble encoding */
-  test('T06', 'safeUrl no hace doble encoding', function() {
-    var key = 'fotos/foto con espacios.jpg';
-    var url = safeUrl(key);
-    // Debe contener %20 exactamente una vez, no %2520
-    return url.indexOf('%2520') === -1 && url.indexOf('%20') !== -1;
-  });
-
-  /* T07 — DOM: gallery-grid existe */
-  test('T07', 'DOM: #gallery-grid existe', function() {
-    return !!document.getElementById('gallery-grid');
-  });
-
-  /* T08 — DOM: sentinel y spinner existen */
-  test('T08', 'DOM: sentinel + spinner + gal-end existen', function() {
-    return !!document.getElementById('gal-sentinel') &&
-           !!document.getElementById('gal-spinner') &&
-           !!document.getElementById('gal-end');
-  });
-
-  /* T09 — IntersectionObserver disponible */
-  test('T09', 'IntersectionObserver disponible en este browser', function() {
-    return 'IntersectionObserver' in window;
-  });
-
-  /* T10 — uploadOne maneja error de red correctamente (mock) */
-  test('T10', 'uploadOne llama cb(Error) si presign falla', function() {
-    return new Promise(function(res) {
-      // Usamos un worker URL imposible para forzar error de red
-      var origWorker = window.WORKER_TEST_OVERRIDE;
-      var fakeFile = new File(['test'], 'test.jpg', { type: 'image/jpeg' });
-      var cbCalled = false;
-
-      // Guardamos WORKER original, lo sustituimos brevemente
-      var realWorker = WORKER;
-      window.__testWorker = WORKER;
-
-      // Sobrescribimos temporalmente la constante no-const (var)
-      // Si WORKER es var podemos; si es const, capturamos el rechazo via onerror
-      var testXHR = new XMLHttpRequest();
-      testXHR.open('GET', 'https://0.0.0.0/presign?name=test.jpg&type=image%2Fjpeg');
-      testXHR.timeout = 500;
-      testXHR.onerror = testXHR.ontimeout = function() {
-        res(true); // Error de red ocurre correctamente
-      };
-      testXHR.onload = function() {
-        res(false); // No debería conectar
-      };
-      testXHR.send();
-    });
-  });
-}
-
-/* Activar tests si ?test=1 está en la URL */
-(function() {
-  if (window.location.search.indexOf('test=1') !== -1) {
-    document.addEventListener('DOMContentLoaded', function() {
-      setTimeout(runGalleryTests, 1200); // esperar a que galleryItems cargue
-    });
+  galleryMessage('');
+  updateGalleryFooter();
+  if (lbOpenNow) lbIdx += fresh.length;   // mantener la foto abierta
+  if (!mine) {
+    setText('new-photos-label', t.newPhotos(fresh.length));
+    $('new-photos-bar').hidden = false;
+    clearTimeout(galleryPrepend._t);
+    galleryPrepend._t = setTimeout(function () { $('new-photos-bar').hidden = true; }, 8000);
   }
-})();
+  return fresh.length;
+}
+$('new-photos-bar').addEventListener('click', function () {
+  $('new-photos-bar').hidden = true;
+  $('gallery-grid').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+
+// Comprueba cada minuto si hay fotos nuevas de otros invitados
+function pollNew() {
+  if (!gLoadedOnce || document.visibilityState !== 'visible' || uploading) return;
+  fetchT(WORKER + '/list?limit=' + PAGE_SIZE, {}, 15000).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (d && d.items) galleryPrepend(d.items, false); }, function () {});
+}
+setInterval(pollNew, POLL_MS);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollNew(); });
 
 /* ═══════════════════════════════════════════
    LIGHTBOX
 ═══════════════════════════════════════════ */
-var lbIdx = 0;
-var lbTouchX = null;
+var lbIdx = 0, lbOpenNow = false, lbTouch = null;
 
 function lbOpen(idx) {
   lbIdx = idx;
+  if (!lbOpenNow) {
+    lbOpenNow = true;
+    $('lb').hidden = false;
+    document.body.style.overflow = 'hidden';
+    try { history.pushState({ lb: 1 }, ''); } catch (e) {}
+  }
   lbRender();
-  document.getElementById('lb').classList.add('open');
-  document.body.style.overflow = 'hidden';
 }
-
-function lbClose() {
-  var lb = document.getElementById('lb');
-  lb.classList.remove('open');
-  // Stop any playing video
-  var vid = document.getElementById('lb-media-wrap').querySelector('video');
-  if (vid) { vid.pause(); vid.src = ''; }
-  document.getElementById('lb-media-wrap').innerHTML = '';
+function lbStopMedia() {
+  var v = $('lb-media-wrap').querySelector('video');
+  if (v) { try { v.pause(); v.removeAttribute('src'); v.load(); } catch (e) {} }
+  $('lb-media-wrap').innerHTML = '';
+}
+function lbClose(fromHistory) {
+  if (!lbOpenNow) return;
+  lbOpenNow = false;
+  lbStopMedia();
+  $('lb').hidden = true;
   document.body.style.overflow = '';
+  if (!fromHistory) { try { if (history.state && history.state.lb) history.back(); } catch (e) {} }
 }
+window.addEventListener('popstate', function () { if (lbOpenNow) lbClose(true); });
 
 function lbNav(dir) {
-  var newIdx = lbIdx + dir;
-  if (newIdx < 0 || newIdx >= galleryItems.length) return;
-  // Stop current video
-  var vid = document.getElementById('lb-media-wrap').querySelector('video');
-  if (vid) { vid.pause(); vid.src = ''; }
-  lbIdx = newIdx;
+  var n = lbIdx + dir;
+  if (n < 0) return;
+  if (n >= gItems.length) {
+    if (!gDone) loadPage().then(function () { if (n < gItems.length) { lbIdx = n; lbRender(); } });
+    return;
+  }
+  lbIdx = n;
   lbRender();
 }
 
 function lbRender() {
-  var item = galleryItems[lbIdx];
-  if (!item) return;
-  var url  = safeUrl(item.key);
-  var wrap = document.getElementById('lb-media-wrap');
-  wrap.innerHTML = '';
+  var item = gItems[lbIdx];
+  if (!item) { lbClose(); return; }
+  lbStopMedia();
+  var wrap = $('lb-media-wrap');
+  var notice = $('lb-notice');
+  notice.hidden = true;
 
-  if (item.isVideo) {
-    var vid = document.createElement('video');
-    // muted es necesario para que autoplay funcione en todos los navegadores
-    vid.muted    = false; // el usuario quiere oír el audio en lightbox
-    vid.controls = true;
-    vid.setAttribute('playsinline', '');
-    vid.preload  = 'auto';
-    vid.className = 'lb-media';
-
-    // Tipo MIME explícito según extensión — Safari lo necesita
-    var ext = (item.key.match(/\.([^.]+)$/) || ['','mp4'])[1].toLowerCase();
-    var mimeMap = { mp4:'video/mp4', mov:'video/mp4', m4v:'video/mp4',
-                    webm:'video/webm', ogv:'video/ogg', avi:'video/x-msvideo' };
-    var mime = mimeMap[ext] || 'video/mp4';
-
-    var source = document.createElement('source');
-    source.src  = url;
-    source.type = mime;
-    vid.appendChild(source);
-
-    // Intentar play automático (con muted como fallback si el browser lo bloquea)
-    wrap.appendChild(vid);
-    var playPromise = vid.play();
-    if (playPromise !== undefined) {
-      playPromise.catch(function() {
-        // Browser bloqueó autoplay sin muted → lo silenciamos y reintentamos
-        vid.muted = true;
-        vid.play().catch(function() {});
-      });
-    }
+  if (item.kind === 'video') {
+    var v = document.createElement('video');
+    v.className = 'lb-media';
+    v.controls = true;
+    v.playsInline = true;
+    v.setAttribute('playsinline', '');
+    v.setAttribute('webkit-playsinline', '');
+    v.preload = 'metadata';
+    if (item.thumb) v.poster = fileUrl(item.thumb);
+    v.addEventListener('error', function () {
+      notice.textContent = t.notPlayable; notice.hidden = false;
+    });
+    v.src = origUrl(item.orig);
+    wrap.appendChild(v);
   } else {
     var img = document.createElement('img');
-    img.src = url;
     img.className = 'lb-media';
     img.alt = '';
+    var loading = document.createElement('div');
+    loading.className = 'lb-loading';
+    loading.textContent = t.loadingOrig;
+    if (item.thumb) img.src = fileUrl(item.thumb);
     wrap.appendChild(img);
+    wrap.appendChild(loading);
+    var full = new Image();
+    var myIdx = lbIdx;
+    full.onload = function () {
+      if (lbIdx !== myIdx || !lbOpenNow) return;
+      img.src = full.src;
+      if (loading.parentNode) loading.parentNode.removeChild(loading);
+    };
+    full.onerror = function () {
+      if (lbIdx !== myIdx || !lbOpenNow) return;
+      if (loading.parentNode) loading.parentNode.removeChild(loading);
+      notice.textContent = t.notPlayable; notice.hidden = false;
+    };
+    full.src = origUrl(item.orig);
   }
 
-  document.getElementById('lb-author').textContent  = item.author  ? '📷 ' + item.author : '';
-  document.getElementById('lb-comment').textContent = item.comment || '';
-  document.getElementById('lb-counter').textContent = (lbIdx + 1) + ' / ' + galleryItems.length;
-  document.getElementById('lb-prev').disabled = (lbIdx === 0);
-  document.getElementById('lb-next').disabled = (lbIdx === galleryItems.length - 1);
+  setText('lb-author', item.author ? '📷 ' + item.author : '');
+  setText('lb-comment', item.comment || '');
+  $('lb-download').href = origUrl(item.orig, true);
+  $('lb-del').hidden = !isAdmin;
+  setText('lb-counter', (lbIdx + 1) + ' / ' + gItems.length + (gDone ? '' : '+'));
+  $('lb-prev').disabled = lbIdx === 0;
+  $('lb-next').disabled = gDone && lbIdx >= gItems.length - 1;
 }
 
-// Keyboard navigation
-document.addEventListener('keydown', function(e) {
-  var lb = document.getElementById('lb');
-  if (!lb.classList.contains('open')) return;
-  if (e.key === 'ArrowLeft')  lbNav(-1);
-  if (e.key === 'ArrowRight') lbNav(1);
-  if (e.key === 'Escape')     lbClose();
+$('lb-close').addEventListener('click', function () { lbClose(); });
+$('lb-prev').addEventListener('click', function (e) { e.stopPropagation(); lbNav(-1); });
+$('lb-next').addEventListener('click', function (e) { e.stopPropagation(); lbNav(1); });
+$('lb-del').addEventListener('click', function () { var it = gItems[lbIdx]; if (it) deleteItem(it.id); });
+$('lb').addEventListener('click', function (e) { if (e.target === $('lb') || e.target === $('lb-media-wrap')) lbClose(); });
+document.addEventListener('keydown', function (e) {
+  if (!lbOpenNow) return;
+  if (e.key === 'ArrowLeft') lbNav(-1);
+  else if (e.key === 'ArrowRight') lbNav(1);
+  else if (e.key === 'Escape') lbClose();
 });
-
-// Touch swipe
-var lb = document.getElementById('lb');
-lb.addEventListener('touchstart', function(e) {
-  lbTouchX = e.touches[0].clientX;
+$('lb').addEventListener('touchstart', function (e) {
+  if (e.touches.length !== 1) { lbTouch = null; return; }
+  lbTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
 }, { passive: true });
-lb.addEventListener('touchend', function(e) {
-  if (lbTouchX === null) return;
-  var dx = e.changedTouches[0].clientX - lbTouchX;
-  if (Math.abs(dx) > 50) lbNav(dx < 0 ? 1 : -1);
-  lbTouchX = null;
-});
-
-// Close on background click
-lb.addEventListener('click', function(e) {
-  if (e.target === lb) lbClose();
-});
+$('lb').addEventListener('touchend', function (e) {
+  if (!lbTouch) return;
+  var dx = e.changedTouches[0].clientX - lbTouch.x, dy = e.changedTouches[0].clientY - lbTouch.y;
+  lbTouch = null;
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) lbNav(dx < 0 ? 1 : -1);
+}, { passive: true });
 
 /* ═══════════════════════════════════════════
-   DELETE
-═══════════════════════════════════════════ */
-function deleteItem(key, el, idx) {
-  if (!confirm(t.delConfirm)) return;
-  var xhr = new XMLHttpRequest();
-  xhr.open('POST', WORKER + '/delete');
-  xhr.setRequestHeader('Content-Type', 'application/json');
-  xhr.setRequestHeader('X-Admin-Pass', ADMIN_PASS);
-  xhr.onload = function() {
-    if (xhr.status === 200) {
-      el.remove();
-      galleryItems.splice(idx, 1);
-      reindexItems();
-      if (galleryItems.length === 0) {
-        document.getElementById('gallery-grid').innerHTML =
-          '<div class="gallery-empty">' + t.galEmpty + '</div>';
-      }
-    }
-  };
-  xhr.send(JSON.stringify({ key: key }));
-}
-
-/* ═══════════════════════════════════════════
-   ADMIN
+   ADMIN (la contraseña solo se valida en el Worker)
 ═══════════════════════════════════════════ */
 var isAdmin = false;
+var adminPass = '';
 
-function openAdmin() {
-  document.getElementById('admin-bg').classList.add('open');
-  if (isAdmin) {
-    document.getElementById('adm-login').style.display  = 'none';
-    document.getElementById('adm-logged').style.display = 'block';
-  } else {
-    document.getElementById('adm-login').style.display  = 'block';
-    document.getElementById('adm-logged').style.display = 'none';
-  }
+function setAdmin(on, pass) {
+  isAdmin = on; adminPass = on ? pass : '';
+  document.body.classList.toggle('admin-mode', on);
+  try { if (on) sessionStorage.setItem('boda_admin', pass); else sessionStorage.removeItem('boda_admin'); } catch (e) {}
+  $('adm-login').hidden = on;
+  $('adm-logged').hidden = !on;
+  if (lbOpenNow) $('lb-del').hidden = !on;
 }
-function closeAdmin() { document.getElementById('admin-bg').classList.remove('open'); }
-
+function adminCheck(pass) {
+  return fetchT(WORKER + '/admin/check', { method: 'POST', headers: { 'X-Admin-Pass': pass } }, 15000)
+    .then(function (r) { return r.status === 200; });
+}
+$('admin-fab').addEventListener('click', function () {
+  $('admin-bg').hidden = false;
+  $('adm-login').hidden = isAdmin; $('adm-logged').hidden = !isAdmin;
+  setText('adm-err', '');
+});
+function closeAdmin() { $('admin-bg').hidden = true; }
+$('adm-close-btn').addEventListener('click', closeAdmin);
+$('admin-bg').addEventListener('click', function (e) { if (e.target === $('admin-bg')) closeAdmin(); });
 function adminLogin() {
-  if (document.getElementById('adm-pass').value === ADMIN_PASS) {
-    isAdmin = true;
-    document.body.classList.add('admin-mode');
-    document.getElementById('adm-login').style.display  = 'none';
-    document.getElementById('adm-logged').style.display = 'block';
-    document.getElementById('adm-err').textContent = '';
-  } else {
-    document.getElementById('adm-err').textContent = t.admErr;
-  }
+  var pass = $('adm-pass').value;
+  if (!pass) return;
+  var btn = $('adm-login-btn'); btn.disabled = true;
+  adminCheck(pass).then(function (ok) {
+    btn.disabled = false;
+    if (ok) { setAdmin(true, pass); $('adm-pass').value = ''; setText('adm-err', ''); }
+    else setText('adm-err', t.admErr);
+  }, function () { btn.disabled = false; setText('adm-err', t.admNet); });
 }
-function adminLogout() {
-  isAdmin = false;
-  document.body.classList.remove('admin-mode');
-  document.getElementById('adm-pass').value = '';
-  closeAdmin();
-}
+$('adm-login-btn').addEventListener('click', adminLogin);
+$('adm-pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') adminLogin(); });
+$('adm-logout-btn').addEventListener('click', function () { setAdmin(false); closeAdmin(); });
+(function restoreAdmin() {
+  var p = null;
+  try { p = sessionStorage.getItem('boda_admin'); } catch (e) {}
+  if (p) adminCheck(p).then(function (ok) { setAdmin(!!ok, p); }, function () {});
+})();
 
-document.getElementById('admin-bg').addEventListener('click', function(e) {
-  if (e.target === document.getElementById('admin-bg')) closeAdmin();
-});
-document.getElementById('adm-pass').addEventListener('keydown', function(e) {
-  if (e.key === 'Enter') adminLogin();
-});
+function deleteItem(id) {
+  if (!isAdmin || !confirm(t.delConfirm)) return;
+  fetchT(WORKER + '/delete', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Admin-Pass': adminPass },
+    body: JSON.stringify({ id: id })
+  }, 20000).then(function (r) {
+    if (r.status === 401) { setAdmin(false); alert(t.admErr); return; }
+    if (!r.ok) { alert(t.delErr); return; }
+    var i = indexOfId(id);
+    if (i >= 0) gItems.splice(i, 1);
+    delete gIds[id];
+    var el = $('gallery-grid').querySelector('[data-id="' + id + '"]');
+    if (el) el.parentNode.removeChild(el);
+    if (lbOpenNow) {
+      if (!gItems.length) lbClose();
+      else { if (lbIdx >= gItems.length) lbIdx = gItems.length - 1; lbRender(); }
+    }
+    if (!gItems.length && gDone) galleryMessage(t.galEmpty);
+  }, function () { alert(t.delErr); });
+}
 
 /* ═══════════════════════════════════════════
-   INIT
+   AUTOTESTS EN PRODUCCIÓN  (añade ?test=1 a la URL)
+   Si has entrado como admin, también sube y borra un archivo de prueba.
 ═══════════════════════════════════════════ */
+function runSelfTests() {
+  var panel = $('test-panel');
+  panel.hidden = false;
+  $('test-close').onclick = function () { panel.hidden = true; };
+  var list = $('test-list'), summary = $('test-summary');
+  list.innerHTML = '';
+  var passed = 0, failed = 0, skipped = 0;
+  function line(txt, color) {
+    var li = document.createElement('li'); li.textContent = txt; li.style.color = color || '';
+    list.appendChild(li); return li;
+  }
+  function sum() { summary.textContent = '✅ ' + passed + '   ❌ ' + failed + (skipped ? '   ⏭ ' + skipped : ''); }
+  var chain = Promise.resolve();
+  function test(id, label, fn) {
+    chain = chain.then(function () {
+      var li = line('⏳ ' + id + ': ' + label);
+      return Promise.resolve().then(fn).then(function (r) {
+        if (r === 'skip') { skipped++; li.textContent = '⏭ ' + id + ': ' + label + ' (requiere admin)'; li.style.color = '#888'; }
+        else if (r) { passed++; li.textContent = '✅ ' + id + ': ' + label; li.style.color = '#2d4a3e'; }
+        else { failed++; li.textContent = '❌ ' + id + ': ' + label; li.style.color = '#c00'; }
+        sum();
+      }, function (e) {
+        failed++; li.textContent = '❌ ' + id + ': ' + label + ' — ' + (e && e.message); li.style.color = '#c00'; sum();
+      });
+    });
+  }
+  function getJSON(path, opts) { return fetchT(WORKER + path, opts || {}, 15000).then(function (r) { return r.json().then(function (j) { j._status = r.status; return j; }); }); }
+  function post(path, body, headers) {
+    return fetchT(WORKER + path, { method: 'POST', headers: Object.assign({ 'Content-Type': 'application/json' }, headers || {}), body: body }, 15000);
+  }
+
+  test('T01', 'Worker responde y está bien configurado', function () {
+    return getJSON('/').then(function (d) { return d.status === 'ok' && d.config && d.config.bucketBinding && d.config.s3Keys && d.config.adminSecret; });
+  });
+  test('T02', '/list devuelve items[]', function () {
+    return getJSON('/list?limit=5').then(function (d) { return d.ok && Array.isArray(d.items); });
+  });
+  test('T03', '/presign devuelve URL firmada', function () {
+    return post('/presign', JSON.stringify({ name: 'prueba ñ.jpg', type: 'image/jpeg', size: 1234 }))
+      .then(function (r) { return r.json(); })
+      .then(function (d) { return d.ok && /X-Amz-Signature=/.test(d.url) && d.contentType === 'image/jpeg'; });
+  });
+  test('T04', '/presign rechaza > 2 GB (413)', function () {
+    return post('/presign', JSON.stringify({ name: 'grande.mp4', type: 'video/mp4', size: 3 * 1024 * 1024 * 1024 })).then(function (r) { return r.status === 413; });
+  });
+  test('T05', '/presign rechaza formato no multimedia (415)', function () {
+    return post('/presign', JSON.stringify({ name: 'virus.exe', type: 'application/x-msdownload', size: 10 })).then(function (r) { return r.status === 415; });
+  });
+  test('T06', '/register rechaza key inválida (400)', function () {
+    return fetchT(WORKER + '/register?key=../../etc', { method: 'POST' }, 15000).then(function (r) { return r.status === 400; });
+  });
+  test('T07', '/delete sin contraseña → 401', function () {
+    return post('/delete', JSON.stringify({ id: '0000000000000_00000000' })).then(function (r) { return r.status === 401; });
+  });
+  test('T08', '/file fuera de la carpeta → 400', function () {
+    return fetchT(WORKER + '/file?key=otra-carpeta/x.jpg', {}, 15000).then(function (r) { return r.status === 400; });
+  });
+  test('T09', 'Miniatura en el navegador (canvas → JPEG)', function () {
+    var c = document.createElement('canvas'); c.width = 800; c.height = 600;
+    var x = c.getContext('2d'); x.fillStyle = '#2d4a3e'; x.fillRect(0, 0, 800, 600);
+    return new Promise(function (res) { c.toBlob(res, 'image/png'); }).then(function (png) {
+      return makeImageThumb(new File([png], 't.png', { type: 'image/png' }));
+    }).then(function (b) { return !!b && b.type === 'image/jpeg' && b.size < 200000; });
+  });
+  test('T10', 'Subida real completa (presign → PUT R2 → register → list → delete)', function () {
+    if (!isAdmin) return 'skip';
+    var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    c.getContext('2d').fillRect(0, 0, 64, 64);
+    var id;
+    return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.8); }).then(function (jpg) {
+      var f = new File([jpg], 'autotest.jpg', { type: 'image/jpeg' });
+      return presign(f).then(function (p) {
+        return putFile(p.url, f, p.contentType, function () {}).then(function () { return register(p.key, jpg, 'autotest', 'borrar'); });
+      });
+    }).then(function (item) {
+      id = item.id;
+      return getJSON('/list?limit=20');
+    }).then(function (d) {
+      var found = d.items.some(function (x) { return x.id === id; });
+      return post('/delete', JSON.stringify({ id: id }), { 'X-Admin-Pass': adminPass }).then(function (r) { return found && r.ok; });
+    });
+  });
+  sum();
+}
+if (/[?&]test=1/.test(location.search)) setTimeout(runSelfTests, 2500);
+
+/* INIT */
 applyUI();
-loadGallery();
+initInfiniteScroll();
+loadPage();
 </script>
 </body>
 </html>

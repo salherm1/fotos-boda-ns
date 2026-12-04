@@ -15,7 +15,16 @@ Estructura del bucket:
 ```
 fotos-boda/originals/<id>_<nombre>   ← archivos originales (los tuyos)
 fotos-boda/thumbs/<id>.jpg           ← miniaturas + metadatos (autor, comentario)
+fotos-boda/private/originals/…       ← subidas PRIVADAS (solo los novios)
+fotos-boda/private/thumbs/…          ← miniaturas privadas
 ```
+
+## Subidas privadas (v7)
+- Casilla **desmarcada por defecto**: «🔒 Solo para Núria y Salva (no saldrá en la galería compartida)». Se aplica a toda la tanda.
+- Las privadas **nunca** salen en la galería compartida. El Worker las rechaza (403) aunque alguien conozca su ruta.
+- El invitado no las vuelve a ver: solo recibe la confirmación.
+- En modo admin se ven mezcladas con las públicas, marcadas con 🔒, y hay un filtro «Solo privadas». Se muestran mediante URLs firmadas que caducan en 1 h (la web las renueva sola).
+- Para descargarlas todas: `rclone copy r2:boda-ns-fotos/fotos-boda/private/originals ./boda-privadas`.
 
 ## Despliegue en Cloudflare (una sola vez)
 
@@ -58,8 +67,8 @@ En **R2 → boda-ns-fotos → Objects**, selecciona lo que haya suelto en `fotos
 ### 5. Comprobación final
 Abre `https://salherm1.github.io/fotos-boda-ns/?test=1`.
 
-- Deben salir **9 ✅** y T10 saltado.
-- Entra como admin (⚙) y recarga con `?test=1`. Así T10 también hace una subida real a R2 y la borra al terminar: deben salir **10 ✅**.
+- Sin entrar como admin deben salir **10 ✅** y 2 saltados (T10 y T12).
+- Entra como admin (⚙) y recarga con `?test=1`: deben salir **12 ✅**. T10 hace una subida real pública y T12 una privada (comprueba que no sale en la galería y que solo la ve el admin); las dos se borran al terminar.
 
 ## Admin
 Botón ⚙ (abajo a la derecha) → contraseña `ADMIN_SECRET`. Así aparecen la ✕ en cada miniatura y el botón «Eliminar» en la vista ampliada. Al borrar se eliminan el original y la miniatura.
@@ -76,16 +85,7 @@ Configura `rclone` con las mismas claves S3.
 ## Costes
 El plan gratuito de Workers es suficiente. En R2 se incluyen 10 GB-mes gratis. Por encima se paga unos 0,015 $/GB-mes, con descargas gratis: por ejemplo, 60 GB ≈ 0,75 $/mes mientras estén guardados.
 
-## Tests (local)
-La carpeta `tests/` contiene:
-
-- `sig.test.mjs`: la firma SigV4 coincide con la del SDK oficial de AWS (`@smithy/signature-v4`).
-- `api.test.mjs`: 34 tests del Worker sobre Miniflare (R2 simulado) más un emulador S3 que verifica las firmas y aplica la misma política CORS.
-- `e2e.test.mjs`: 35 tests de navegador (Chromium con Playwright) emulando iPhone SE/13/15 Pro Max, Pixel 7, Galaxy S9+, iPad Mini y escritorio, en es/ca/en.
-
-```
-cd tests && npm install && node run-mf.mjs &      # Worker + R2 + S3 simulados en :8787
-python3 -m http.server 8080 --directory ..        # la web en :8080
-node api.test.mjs && DEVICE="iPhone 13" node e2e.test.mjs
-```
-(Requiere `127.0.0.1 api.localhost s3.localhost` en `/etc/hosts` y los fixtures descritos en `e2e.test.mjs`).
+## Tests
+Probado en local: firma SigV4 idéntica a la del SDK de AWS, 34 + 20 tests de API (Miniflare + emulador S3 con CORS)
+y 35 + 18 tests E2E en Chromium emulando iPhone SE/13/15 Pro Max, Pixel 7, Galaxy S9+, iPad Mini y escritorio (es/ca/en).
+En producción: abre la web con `?test=1`.

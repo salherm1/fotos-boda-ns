@@ -115,6 +115,10 @@ body::before{content:'';position:fixed;inset:0;top:0;left:0;right:0;bottom:0;bac
 .preview-count{font-size:12px;color:var(--text-muted);margin-bottom:10px;text-align:center}
 .comment-input{width:100%;background:var(--cream);border:1.5px solid var(--cream3);border-radius:var(--radius-sm);padding:10px 14px;color:var(--text-dark);resize:none;outline:none;transition:border-color var(--transition);line-height:1.45;margin-bottom:12px;display:block}
 .comment-input:focus{border-color:var(--gold)}
+.priv-check{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.4;color:var(--text-mid);margin:0 2px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.priv-check input{flex-shrink:0;width:20px;height:20px;margin-top:0;accent-color:var(--forest);cursor:pointer}
+.priv-hint{font-size:12px;color:var(--forest-mid);background:rgba(45,74,62,.06);border-radius:8px;padding:8px 11px;margin:-4px 0 12px;line-height:1.5}
+.btn-submit.priv{background:#3b3550}
 
 .progress-wrap{margin-bottom:12px}
 .progress-track{height:6px;background:var(--cream2);border-radius:100px;overflow:hidden;margin-bottom:7px}
@@ -156,6 +160,10 @@ body::before{content:'';position:fixed;inset:0;top:0;left:0;right:0;bottom:0;bac
 .g-ph{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--forest-mid);opacity:.55}
 .g-play{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:rgba(30,42,36,.55);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center;padding-left:2px;pointer-events:none}
 .g-cap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;background:linear-gradient(to top,rgba(30,42,36,.65),transparent);color:#fff;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.g-lock{position:absolute;top:4px;left:4px;background:rgba(30,30,40,.72);color:#fff;font-size:11px;border-radius:10px;padding:2px 6px;pointer-events:none;z-index:2}
+.admin-filter{display:flex;justify-content:center;gap:6px;margin:-8px 0 16px}
+.admin-filter button{padding:7px 14px;border-radius:100px;border:1.5px solid var(--cream3);font-size:13px;color:var(--text-mid);background:#fff}
+.admin-filter button.on{background:var(--forest);border-color:var(--forest);color:#fff}
 .g-item.new-item{animation:fadeIn .5s ease both}
 @keyframes fadeIn{from{opacity:0;transform:scale(.94)}to{opacity:1;transform:none}}
 .del-btn{display:none;position:absolute;top:4px;right:4px;width:28px;height:28px;background:rgba(192,57,43,.9);border-radius:50%;color:#fff;font-size:13px;align-items:center;justify-content:center;z-index:3}
@@ -268,6 +276,8 @@ footer{position:relative;z-index:1;text-align:center;padding:28px 16px calc(64px
       <div class="preview-strip" id="preview-strip"></div>
       <div class="preview-count" id="preview-count"></div>
       <textarea class="comment-input" id="comment-input" rows="2" maxlength="280"></textarea>
+      <label class="priv-check" id="priv-wrap"><input type="checkbox" id="priv-input"><span id="priv-label"></span></label>
+      <div class="priv-hint" id="priv-hint" hidden></div>
       <div class="progress-wrap" id="progress-wrap" hidden>
         <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
         <div class="progress-label" id="progress-label"></div>
@@ -293,6 +303,10 @@ footer{position:relative;z-index:1;text-align:center;padding:28px 16px calc(64px
   <div class="section-header">
     <div class="section-title" id="gal-title"></div>
     <div class="section-sub" id="gal-sub"></div>
+  </div>
+  <div class="admin-filter" id="admin-filter" hidden>
+    <button type="button" class="on" data-scope="all" id="flt-all"></button>
+    <button type="button" data-scope="private" id="flt-priv"></button>
   </div>
   <button type="button" class="new-photos-bar" id="new-photos-bar" hidden><span>✨</span><span id="new-photos-label"></span><span>↑</span></button>
   <div class="gallery-grid" id="gallery-grid"></div>
@@ -396,6 +410,13 @@ var T = {
     footer: 'Fet amb amor per a la nostra boda  ·  N & S  ·  12·12·2026',
     privacyNote: '🔒 Si hi ha menors a les fotos, tranquil·la/tranquil: aquesta web la gestionem nosaltres, només la veu qui té el codi QR i les fotos no es publicaran en xarxes socials. Et demanem, però, que tingues cura si les comparteixes tu per altres canals 💛',
     leave: 'Encara s\'estan pujant arxius. Segur que vols eixir?',
+    privLabel: "🔒 Només per a Núria i Salva (no eixirà a la galeria compartida)",
+    privHint: "Només les veuran els nuvis. No apareixeran a la galeria i no les podràs tornar a veure des d'aquí.",
+    lblSubmitPriv: "Pujar en privat",
+    sucBodyPriv: "Les teues fotos s'han enviat en privat: només les veuran Núria i Salva 🔒",
+    fltAll: "Totes",
+    fltPriv: "🔒 Només privades",
+    privTag: "Privada",
   },
   es: {
     cardTitle: 'Tus fotos', cardSub: 'Comparte los momentos que has vivido. Los guardamos para siempre 💚',
@@ -425,6 +446,13 @@ var T = {
     footer: 'Hecho con amor para nuestra boda  ·  N & S  ·  12·12·2026',
     privacyNote: '🔒 Si hay menores en las fotos, tranquilos: esta web la gestionamos nosotros, solo la ve quien tiene el código QR y las fotos no se publicarán en redes sociales. Solo os pedimos un poco de cuidado si las compartís vosotros por otros canales 💛',
     leave: 'Todavía se están subiendo archivos. ¿Seguro que quieres salir?',
+    privLabel: "🔒 Solo para Núria y Salva (no saldrá en la galería compartida)",
+    privHint: "Solo las verán los novios. No aparecerán en la galería y no podrás volver a verlas desde aquí.",
+    lblSubmitPriv: "Subir en privado",
+    sucBodyPriv: "Tus fotos se han enviado en privado: solo las verán Núria y Salva 🔒",
+    fltAll: "Todas",
+    fltPriv: "🔒 Solo privadas",
+    privTag: "Privada",
   },
   en: {
     cardTitle: 'Your photos', cardSub: "Share the moments you've lived. We'll keep them forever 💚",
@@ -454,6 +482,13 @@ var T = {
     footer: 'Made with love for our wedding  ·  N & S  ·  12·12·2026',
     privacyNote: "🔒 If there are children in any photos, don't worry: we run this site ourselves, only people with the QR code can see it, and photos won't be posted on social media. Just be mindful if you share them yourself through other channels 💛",
     leave: 'Files are still uploading. Leave anyway?',
+    privLabel: "🔒 Only for Núria & Salva (won't appear in the shared gallery)",
+    privHint: "Only the couple will see them. They won't appear in the gallery and you won't be able to view them here again.",
+    lblSubmitPriv: "Upload privately",
+    sucBodyPriv: "Your photos were sent privately: only Núria & Salva will see them 🔒",
+    fltAll: "All",
+    fltPriv: "🔒 Private only",
+    privTag: "Private",
   }
 };
 
@@ -500,6 +535,10 @@ function applyUI() {
   setText('progress-warn', t.keepOpen);
   setText('lb-download', t.download);
   setText('lb-del', t.delBtn);
+  setText('priv-label', t.privLabel);
+  setText('priv-hint', t.privHint);
+  setText('flt-all', t.fltAll);
+  setText('flt-priv', t.fltPriv);
 }
 
 /* ═══════════════════════════════════════════
@@ -754,8 +793,14 @@ function updateSelectionUI() {
   var total = entries.reduce(function (a, x) { return a + x.file.size; }, 0);
   setText('preview-count', t.filesSel(entries.length, fmtBytes(total)));
   var anyError = entries.some(function (x) { return x.status === 'error'; });
-  setText('lbl-submit', anyError ? t.lblRetry + ' (' + entries.length + ')' : t.lblSubmit);
+  var priv = $('priv-input').checked;
+  setText('lbl-submit', anyError ? t.lblRetry + ' (' + entries.length + ')' : (priv ? t.lblSubmitPriv : t.lblSubmit));
+  $('btn-submit').classList.toggle('priv', priv);
 }
+$('priv-input').addEventListener('change', function () {
+  $('priv-hint').hidden = !$('priv-input').checked;
+  updateSelectionUI();
+});
 
 function setStatus(msg, cls) {
   var el = $('status-line');
@@ -766,12 +811,12 @@ function setStatus(msg, cls) {
 /* ═══════════════════════════════════════════
    SUBIDA
 ═══════════════════════════════════════════ */
-function presign(file) {
+function presign(file, priv) {
   return withRetry(function () {
     return fetchT(WORKER + '/presign', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: file.name, type: file.type || '', size: file.size })
+      body: JSON.stringify({ name: file.name, type: file.type || '', size: file.size, private: !!priv })
     }, 20000).then(function (r) {
       if (!r.ok) throw httpError(r, 'presign');
       return r.json();
@@ -826,7 +871,7 @@ function register(key, thumb, author, comment) {
   }, 5, 'register');
 }
 
-function uploadEntry(entry, author, comment, onBytes) {
+function uploadEntry(entry, author, comment, priv, onBytes) {
   var file = entry.file;
   setEntryState(entry, 'uploading', 0);
   return Promise.resolve(entry.thumbPromise).then(function () {
@@ -835,7 +880,7 @@ function uploadEntry(entry, author, comment, onBytes) {
     function tryPut() {
       attempt++;
       entry.loaded = 0; onBytes();
-      return presign(file).then(function (p) {
+      return presign(file, priv).then(function (p) {
         return putFile(p.url, file, p.contentType, function (loaded) {
           entry.loaded = loaded; onBytes();
           setEntryState(entry, 'uploading', Math.round(loaded / file.size * 100));
@@ -900,6 +945,7 @@ function startUpload() {
   var author = nameInput.value.trim().slice(0, 60);
   try { if (author) localStorage.setItem('boda_name', author); } catch (e) {}
   var comment = $('comment-input').value.trim().slice(0, 280);
+  var priv = $('priv-input').checked;
 
   setStatus('', '');
   setUploadingUI(true);
@@ -919,7 +965,7 @@ function startUpload() {
   function worker() {
     if (idx >= queue.length) return Promise.resolve();
     var entry = queue[idx++];
-    return uploadEntry(entry, author, comment, onBytes).then(function (item) {
+    return uploadEntry(entry, author, comment, priv, onBytes).then(function (item) {
       finished++;
       if (item) ok.push(item);
       onBytes();
@@ -931,7 +977,10 @@ function startUpload() {
 
   Promise.all(workers).then(function () {
     setUploadingUI(false);
-    if (ok.length) galleryPrepend(ok, true);
+    // Las privadas nunca entran en la galería compartida; el admin las verá al recargar su vista
+    var okPublic = ok.filter(function (x) { return !x.private; });
+    if (okPublic.length && gScope !== 'private') galleryPrepend(okPublic, true);
+    if (isAdmin && ok.length > okPublic.length) resetGallery(gScope);
     var failed = entries.filter(function (x) { return x.status === 'error'; });
     // Quitamos de la selección lo que ya se ha subido (así no se duplica al reintentar)
     entries.filter(function (x) { return x.status === 'done'; }).forEach(function (x) {
@@ -942,14 +991,15 @@ function startUpload() {
     updateSelectionUI();
     if (!failed.length) {
       setText('progress-label', t.done);
-      showSuccess();
+      showSuccess(priv);
     } else {
       setStatus((ok.length ? t.partialOk(ok.length) + '\n' : '') + t.errSome(failed.length), 'err');
     }
   });
 }
 
-function showSuccess() {
+function showSuccess(priv) {
+  setText('suc-body', priv ? t.sucBodyPriv : t.sucBody);
   $('upload-card').hidden = true;
   $('success-card').hidden = false;
   $('comment-input').value = '';
@@ -975,7 +1025,30 @@ var gCursor = null;
 var gDone = false;
 var gLoading = false;
 var gLoadedOnce = false;
-var pendingNew = [];
+var gScope = 'public';     // public | all | private  (all/private solo admin)
+var gGen = 0;              // invalida respuestas de una vista anterior
+var gLoadedAt = Date.now();
+
+function adminHeaders() { return isAdmin ? { 'X-Admin-Pass': adminPass } : {}; }
+function listUrl(cursor) {
+  if (gScope === 'public') return WORKER + '/list?limit=' + PAGE_SIZE + (cursor ? '&cursor=' + encodeURIComponent(cursor) : '');
+  return WORKER + '/list?scope=' + gScope + '&limit=' + PAGE_SIZE + (cursor ? '&after=' + encodeURIComponent(cursor) : '');
+}
+function resetGallery(scope) {
+  gScope = scope; gGen++;
+  gItems = []; gIds = {}; gCursor = null; gDone = false; gLoading = false; gLoadedOnce = false;
+  gLoadedAt = Date.now();
+  if (lbOpenNow) lbClose();
+  $('gallery-grid').innerHTML = '';
+  var f = $('admin-filter');
+  f.hidden = scope === 'public';
+  $('flt-all').classList.toggle('on', scope === 'all');
+  $('flt-priv').classList.toggle('on', scope === 'private');
+  updateGalleryFooter();
+  return loadPage();
+}
+$('flt-all').addEventListener('click', function () { if (isAdmin && gScope !== 'all') resetGallery('all'); });
+$('flt-priv').addEventListener('click', function () { if (isAdmin && gScope !== 'private') resetGallery('private'); });
 
 function itemEl(item) {
   var wrap = document.createElement('div');
@@ -994,8 +1067,13 @@ function itemEl(item) {
     img.loading = 'lazy';
     img.onload = function () { img.className = 'loaded'; };
     img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
-    img.src = fileUrl(item.thumb);
+    img.src = item.thumbSrc || fileUrl(item.thumb);
     wrap.appendChild(img);
+  }
+  if (item.private) {
+    var lock = document.createElement('div');
+    lock.className = 'g-lock'; lock.textContent = '🔒 ' + t.privTag;
+    wrap.appendChild(lock);
   }
   if (item.kind === 'video') {
     var play = document.createElement('div');
@@ -1046,13 +1124,14 @@ function updateGalleryFooter() {
 function loadPage() {
   if (gLoading || gDone) return Promise.resolve();
   gLoading = true; updateGalleryFooter();
-  var url = WORKER + '/list?limit=' + PAGE_SIZE + (gCursor ? '&cursor=' + encodeURIComponent(gCursor) : '');
+  var url = listUrl(gCursor), gen = gGen;
   return withRetry(function () {
-    return fetchT(url, {}, 20000).then(function (r) {
+    return fetchT(url, { headers: adminHeaders() }, 20000).then(function (r) {
       if (!r.ok) throw httpError(r, 'list');
       return r.json();
     });
   }, 3, 'list').then(function (d) {
+    if (gen !== gGen) return;
     gLoading = false; gLoadedOnce = true;
     var grid = $('gallery-grid'), frag = document.createDocumentFragment();
     (d.items || []).forEach(function (it) {
@@ -1068,7 +1147,9 @@ function loadPage() {
     // Si el sentinel sigue visible (pantallas grandes), seguimos cargando
     if (!gDone) setTimeout(checkSentinel, 50);
   }, function (e) {
+    if (gen !== gGen) return;
     gLoading = false; updateGalleryFooter();
+    if (e && e.status === 401 && isAdmin) { setAdmin(false); return; }
     console.error('[gallery] error', e && e.message);
     if (!gItems.length) galleryMessage(t.galError, true);
   });
@@ -1122,8 +1203,11 @@ $('new-photos-bar').addEventListener('click', function () {
 // Comprueba cada minuto si hay fotos nuevas de otros invitados
 function pollNew() {
   if (!gLoadedOnce || document.visibilityState !== 'visible' || uploading) return;
-  fetchT(WORKER + '/list?limit=' + PAGE_SIZE, {}, 15000).then(function (r) { return r.ok ? r.json() : null; })
-    .then(function (d) { if (d && d.items) galleryPrepend(d.items, false); }, function () {});
+  // Las URLs firmadas del admin caducan en 1 h: renovamos la vista antes
+  if (gScope !== 'public' && Date.now() - gLoadedAt > 45 * 60000) { resetGallery(gScope); return; }
+  var gen = gGen;
+  fetchT(listUrl(null), { headers: adminHeaders() }, 15000).then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (d) { if (gen === gGen && d && d.items) galleryPrepend(d.items, false); }, function () {});
 }
 setInterval(pollNew, POLL_MS);
 document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') pollNew(); });
@@ -1185,11 +1269,11 @@ function lbRender() {
     v.setAttribute('playsinline', '');
     v.setAttribute('webkit-playsinline', '');
     v.preload = 'metadata';
-    if (item.thumb) v.poster = fileUrl(item.thumb);
+    if (item.thumb) v.poster = item.thumbSrc || fileUrl(item.thumb);
     v.addEventListener('error', function () {
       notice.textContent = t.notPlayable; notice.hidden = false;
     });
-    v.src = origUrl(item.orig);
+    v.src = item.origSrc || origUrl(item.orig);
     wrap.appendChild(v);
   } else {
     var img = document.createElement('img');
@@ -1198,7 +1282,7 @@ function lbRender() {
     var loading = document.createElement('div');
     loading.className = 'lb-loading';
     loading.textContent = t.loadingOrig;
-    if (item.thumb) img.src = fileUrl(item.thumb);
+    if (item.thumb) img.src = item.thumbSrc || fileUrl(item.thumb);
     wrap.appendChild(img);
     wrap.appendChild(loading);
     var full = new Image();
@@ -1213,12 +1297,12 @@ function lbRender() {
       if (loading.parentNode) loading.parentNode.removeChild(loading);
       notice.textContent = t.notPlayable; notice.hidden = false;
     };
-    full.src = origUrl(item.orig);
+    full.src = item.origSrc || origUrl(item.orig);
   }
 
-  setText('lb-author', item.author ? '📷 ' + item.author : '');
+  setText('lb-author', (item.private ? '🔒 ' : '') + (item.author ? '📷 ' + item.author : ''));
   setText('lb-comment', item.comment || '');
-  $('lb-download').href = origUrl(item.orig, true);
+  $('lb-download').href = item.dlSrc || origUrl(item.orig, true);
   $('lb-del').hidden = !isAdmin;
   setText('lb-counter', (lbIdx + 1) + ' / ' + gItems.length + (gDone ? '' : '+'));
   $('lb-prev').disabled = lbIdx === 0;
@@ -1254,12 +1338,14 @@ var isAdmin = false;
 var adminPass = '';
 
 function setAdmin(on, pass) {
+  var changed = on !== isAdmin;
   isAdmin = on; adminPass = on ? pass : '';
   document.body.classList.toggle('admin-mode', on);
   try { if (on) sessionStorage.setItem('boda_admin', pass); else sessionStorage.removeItem('boda_admin'); } catch (e) {}
   $('adm-login').hidden = on;
   $('adm-logged').hidden = !on;
   if (lbOpenNow) $('lb-del').hidden = !on;
+  if (changed) resetGallery(on ? 'all' : 'public');
 }
 function adminCheck(pass) {
   return fetchT(WORKER + '/admin/check', { method: 'POST', headers: { 'X-Admin-Pass': pass } }, 15000)
@@ -1398,6 +1484,40 @@ function runSelfTests() {
     }).then(function (d) {
       var found = d.items.some(function (x) { return x.id === id; });
       return post('/delete', JSON.stringify({ id: id }), { 'X-Admin-Pass': adminPass }).then(function (r) { return found && r.ok; });
+    });
+  });
+  test('T11', 'Lista con privadas sin contraseña → 401', function () {
+    return fetchT(WORKER + '/list?scope=all', {}, 15000).then(function (r) { return r.status === 401; });
+  });
+  test('T12', 'Subida privada real: oculta al público, visible solo para admin', function () {
+    if (!isAdmin) return 'skip';
+    var c = document.createElement('canvas'); c.width = 64; c.height = 64;
+    c.getContext('2d').fillRect(0, 0, 64, 64);
+    var id, key;
+    return new Promise(function (res) { c.toBlob(res, 'image/jpeg', 0.8); }).then(function (jpg) {
+      var f = new File([jpg], 'autotest-privada.jpg', { type: 'image/jpeg' });
+      return presign(f, true).then(function (p) {
+        key = p.key;
+        if (key.indexOf('fotos-boda/private/') !== 0) throw new Error('no es privada');
+        return putFile(p.url, f, p.contentType, function () {}).then(function () { return register(p.key, jpg, 'autotest', 'privada'); });
+      });
+    }).then(function (item) {
+      id = item.id;
+      if (item.thumb || item.orig) throw new Error('el invitado recibe rutas privadas');
+      return getJSON('/list?limit=60');
+    }).then(function (d) {
+      if (d.items.some(function (x) { return x.id === id; })) throw new Error('sale en la galería pública');
+      return fetchT(WORKER + '/file?key=' + encodeURIComponent(key), {}, 15000);
+    }).then(function (r) {
+      if (r.status !== 403) throw new Error('/file no la bloquea (' + r.status + ')');
+      return getJSON('/list?scope=private&limit=60', { headers: { 'X-Admin-Pass': adminPass } });
+    }).then(function (d) {
+      var it = d.items.filter(function (x) { return x.id === id; })[0];
+      if (!it || !it.origSrc) throw new Error('el admin no la ve');
+      return fetchT(it.origSrc, {}, 15000);
+    }).then(function (r) {
+      if (!r.ok) throw new Error('URL firmada del admin falla (' + r.status + ')');
+      return post('/delete', JSON.stringify({ id: id }), { 'X-Admin-Pass': adminPass }).then(function (r2) { return r2.ok; });
     });
   });
   sum();

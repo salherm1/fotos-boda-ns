@@ -215,6 +215,20 @@ body.admin-mode .admin-fab{border-color:var(--err);color:var(--err);opacity:1}
 .sheet-hint{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:14px}
 .admin-badge{display:inline-block;background:rgba(192,57,43,.1);color:var(--err);font-size:11px;padding:3px 10px;border-radius:20px;margin-bottom:10px}
 
+.g-dl{position:absolute;right:4px;bottom:4px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;display:flex;align-items:center;justify-content:center;z-index:2;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.dl-box{margin:6px 0 4px;padding:14px;border:1.5px solid var(--cream3);border-radius:var(--radius-md);background:var(--warm-white);text-align:left}
+.dl-title{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;color:var(--forest);margin-bottom:4px}
+.dl-info{font-size:13px;color:var(--text-mid);line-height:1.55;margin-bottom:10px;white-space:pre-line}
+.dl-box .sheet-btn-primary:disabled,.dl-box .sheet-btn-secondary:disabled{opacity:.45}
+.dl-note{font-size:12.5px;color:var(--text-muted);margin-top:8px;line-height:1.5}
+.dl-panel-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(30,42,36,.55);z-index:300;display:flex;align-items:center;justify-content:center;padding:16px}
+.dl-panel{width:100%;max-width:520px;background:#fff;border-radius:var(--radius-lg);padding:24px 22px;box-shadow:var(--shadow-lg);text-align:center;max-height:90vh;overflow:auto}
+.dlp-stats{font-size:14px;color:var(--text-dark);margin:6px 0 4px;white-space:pre-line;line-height:1.5}
+.dlp-current{font-size:12px;color:var(--text-muted);min-height:16px;margin-bottom:6px;word-break:break-all}
+.dlp-warn{font-size:12px;color:var(--text-mid);background:var(--gold-pale);border-radius:8px;padding:8px 10px;margin:8px 0 12px;line-height:1.5}
+.dlp-errors{list-style:none;text-align:left;font-size:12px;color:var(--err);max-height:140px;overflow:auto;margin-bottom:10px}
+.dlp-errors li{padding:3px 0;border-bottom:1px solid #f3e4e1;word-break:break-all}
+
 /* TEST PANEL (?test=1) */
 #test-panel{position:fixed;top:10px;left:10px;right:10px;max-width:420px;max-height:70vh;overflow-y:auto;background:#fff;border:1.5px solid var(--forest);border-radius:10px;font:12px/1.4 ui-monospace,Menlo,monospace;z-index:9999;box-shadow:0 4px 24px rgba(0,0,0,.18)}
 #test-panel h3{padding:9px 12px;background:var(--forest);color:#fff;font-size:12px;display:flex;justify-content:space-between}
@@ -345,9 +359,29 @@ footer{position:relative;z-index:1;text-align:center;padding:28px 16px calc(64px
     <div id="adm-logged" hidden>
       <div class="admin-badge">Admin</div>
       <div class="sheet-hint" id="adm-hint"></div>
+      <div class="dl-box" id="dl-box">
+        <div class="dl-title" id="dl-title"></div>
+        <div class="dl-info" id="dl-info"></div>
+        <button type="button" class="sheet-btn-primary" id="dl-new"></button>
+        <button type="button" class="sheet-btn-secondary" id="dl-all"></button>
+        <div class="dl-note" id="dl-note" hidden></div>
+      </div>
       <button type="button" class="sheet-btn-secondary" id="adm-logout-btn"></button>
     </div>
     <button type="button" class="sheet-btn-secondary" id="adm-close-btn"></button>
+  </div>
+</div>
+
+<div class="dl-panel-bg" id="dl-panel" hidden>
+  <div class="dl-panel" role="dialog" aria-modal="true">
+    <div class="sheet-title" id="dlp-title"></div>
+    <div class="progress-track"><div class="progress-fill" id="dlp-fill"></div></div>
+    <div class="dlp-stats" id="dlp-stats"></div>
+    <div class="dlp-current" id="dlp-current"></div>
+    <div class="dlp-warn" id="dlp-warn"></div>
+    <ul class="dlp-errors" id="dlp-errors"></ul>
+    <button type="button" class="sheet-btn-primary" id="dlp-retry" hidden></button>
+    <button type="button" class="sheet-btn-secondary" id="dlp-cancel"></button>
   </div>
 </div>
 
@@ -374,7 +408,7 @@ var MAX_BYTES      = 2 * 1024 * 1024 * 1024;   // 2 GB por archivo
 var PAGE_SIZE      = 48;
 var THUMB_MAX      = 480;
 var UPLOAD_CONC    = 2;
-var POLL_MS        = 60000;
+var POLL_MS        = 5 * 60000;           // fotos nuevas: cada 5 min (solo con la pestaña visible)
 var VIDEO_EXT      = /\.(mp4|m4v|mov|webm|3gp|3g2|mkv|avi|ogv|mts|m2ts)$/i;
 var IMAGE_EXT      = /\.(jpe?g|png|gif|webp|heic|heif|avif|bmp|tiff?|dng)$/i;
 
@@ -417,6 +451,27 @@ var T = {
     fltAll: "Totes",
     fltPriv: "🔒 Només privades",
     privTag: "Privada",
+    dlTitle: "⬇ Descarregar originals",
+    dlNew: "Descarregar el nou",
+    dlAll: "Descarregar-ho tot",
+    dlCounting: "Calculant…",
+    dlMobile: "La descàrrega massiva funciona des d'un ordinador amb Chrome o Edge.",
+    dlFallback: "Aquest navegador no pot guardar en una carpeta: es descarregaran un a un (Chrome o Edge és millor).",
+    dlDoneTag: "Descarregada",
+    dlPreparing: "Preparant la llista…",
+    dlRunning: "Descarregant…",
+    dlNothing: "No hi ha res nou per descarregar ✓",
+    dlFinished: "Descàrrega completada ✓",
+    dlCancelled: "Descàrrega aturada",
+    dlCancel: "Aturar",
+    dlClose: "Tancar",
+    dlRetry: "Tornar a provar els errors",
+    dlWarn: "Deixa aquesta pestanya oberta i l'ordinador encés fins que acabe. Si s'atura, torna a prémer el botó: se saltarà el que ja estiga descarregat.",
+    dlConfirmFallback: "Es descarregaran {n} arxius un a un a la carpeta de Descàrregues. Si el navegador pregunta, permet les descàrregues múltiples. Continuar?",
+    dlPickErr: "No s'ha pogut obrir la carpeta",
+    dlInfo: function (nN, sN, nA, sA) { return 'Nou: ' + nN + ' arxius · ' + sN + '\nTot: ' + nA + ' arxius · ' + sA; },
+    dlStats: function (d, n, b, tb, sp, eta) { return d + ' / ' + n + ' arxius · ' + b + ' / ' + tb + (sp ? '\n' + sp + '/s · queden ' + eta : ''); },
+    dlSummary: function (ok, sk, er) { return ok + ' descarregats · ' + sk + ' ja hi eren · ' + er + ' errors'; },
   },
   es: {
     cardTitle: 'Tus fotos', cardSub: 'Comparte los momentos que has vivido. Los guardamos para siempre 💚',
@@ -453,6 +508,27 @@ var T = {
     fltAll: "Todas",
     fltPriv: "🔒 Solo privadas",
     privTag: "Privada",
+    dlTitle: "⬇ Descargar originales",
+    dlNew: "Descargar lo nuevo",
+    dlAll: "Descargar todo",
+    dlCounting: "Calculando…",
+    dlMobile: "La descarga masiva funciona desde un ordenador con Chrome o Edge.",
+    dlFallback: "Este navegador no puede guardar en una carpeta: se descargarán uno a uno (mejor con Chrome o Edge).",
+    dlDoneTag: "Descargada",
+    dlPreparing: "Preparando la lista…",
+    dlRunning: "Descargando…",
+    dlNothing: "No hay nada nuevo que descargar ✓",
+    dlFinished: "Descarga completada ✓",
+    dlCancelled: "Descarga detenida",
+    dlCancel: "Detener",
+    dlClose: "Cerrar",
+    dlRetry: "Reintentar los errores",
+    dlWarn: "Deja esta pestaña abierta y el ordenador encendido hasta que termine. Si se para, vuelve a pulsar el botón: se saltará lo que ya esté descargado.",
+    dlConfirmFallback: "Se descargarán {n} archivos uno a uno en tu carpeta de Descargas. Si el navegador pregunta, permite las descargas múltiples. ¿Continuar?",
+    dlPickErr: "No se pudo abrir la carpeta",
+    dlInfo: function (nN, sN, nA, sA) { return 'Nuevo: ' + nN + ' archivos · ' + sN + '\nTodo: ' + nA + ' archivos · ' + sA; },
+    dlStats: function (d, n, b, tb, sp, eta) { return d + ' / ' + n + ' archivos · ' + b + ' / ' + tb + (sp ? '\n' + sp + '/s · quedan ' + eta : ''); },
+    dlSummary: function (ok, sk, er) { return ok + ' descargados · ' + sk + ' ya estaban · ' + er + ' errores'; },
   },
   en: {
     cardTitle: 'Your photos', cardSub: "Share the moments you've lived. We'll keep them forever 💚",
@@ -489,6 +565,27 @@ var T = {
     fltAll: "All",
     fltPriv: "🔒 Private only",
     privTag: "Private",
+    dlTitle: "⬇ Download originals",
+    dlNew: "Download new",
+    dlAll: "Download everything",
+    dlCounting: "Counting…",
+    dlMobile: "Bulk download works from a computer with Chrome or Edge.",
+    dlFallback: "This browser can't save into a folder: files will download one by one (Chrome or Edge works better).",
+    dlDoneTag: "Downloaded",
+    dlPreparing: "Preparing the list…",
+    dlRunning: "Downloading…",
+    dlNothing: "Nothing new to download ✓",
+    dlFinished: "Download complete ✓",
+    dlCancelled: "Download stopped",
+    dlCancel: "Stop",
+    dlClose: "Close",
+    dlRetry: "Retry failed files",
+    dlWarn: "Keep this tab open and the computer on until it finishes. If it stops, press the button again: files already downloaded are skipped.",
+    dlConfirmFallback: "{n} files will be downloaded one by one into your Downloads folder. If the browser asks, allow multiple downloads. Continue?",
+    dlPickErr: "Couldn't open the folder",
+    dlInfo: function (nN, sN, nA, sA) { return 'New: ' + nN + ' files · ' + sN + '\nAll: ' + nA + ' files · ' + sA; },
+    dlStats: function (d, n, b, tb, sp, eta) { return d + ' / ' + n + ' files · ' + b + ' / ' + tb + (sp ? '\n' + sp + '/s · ' + eta + ' left' : ''); },
+    dlSummary: function (ok, sk, er) { return ok + ' downloaded · ' + sk + ' already there · ' + er + ' errors'; },
   }
 };
 
@@ -1065,11 +1162,10 @@ function itemEl(item) {
     img.alt = item.author ? '📷 ' + item.author : '';
     img.decoding = 'async';
     img.loading = 'lazy';
-    img.onload = function () { img.className = 'loaded'; };
-    img.onerror = function () { if (img.parentNode) img.parentNode.removeChild(img); };
-    img.src = item.thumbSrc || fileUrl(item.thumb);
+    loadThumb(img, item);
     wrap.appendChild(img);
   }
+  if (isAdmin && dlMap[item.id]) addDoneBadge(wrap);
   if (item.private) {
     var lock = document.createElement('div');
     lock.className = 'g-lock'; lock.textContent = '🔒 ' + t.privTag;
@@ -1096,6 +1192,28 @@ function itemEl(item) {
   });
   return wrap;
 }
+// Miniatura: primero directa desde R2 (URL firmada), si falla se reintenta vía Worker
+function loadThumb(img, item) {
+  var srcs = [];
+  if (item.thumbSrc) srcs.push(item.thumbSrc);
+  srcs.push(fileUrl(item.thumb), fileUrl(item.thumb) + '&r=2', fileUrl(item.thumb) + '&r=3');
+  var delays = [0, 1500, 5000, 15000];
+  var n = 0;
+  img.onload = function () { img.className = 'loaded'; };
+  img.onerror = function () {
+    n++;
+    if (n >= srcs.length) { if (img.parentNode) img.parentNode.removeChild(img); return; }
+    setTimeout(function () { img.src = srcs[n]; }, delays[n] || 5000);
+  };
+  img.src = srcs[0];
+}
+function addDoneBadge(wrap) {
+  if (wrap.querySelector('.g-dl')) return;
+  var b = document.createElement('div');
+  b.className = 'g-dl'; b.textContent = '✓'; b.title = t.dlDoneTag;
+  wrap.appendChild(b);
+}
+
 function indexOfId(id) {
   for (var i = 0; i < gItems.length; i++) if (gItems[i].id === id) return i;
   return -1;
@@ -1345,7 +1463,11 @@ function setAdmin(on, pass) {
   $('adm-login').hidden = on;
   $('adm-logged').hidden = !on;
   if (lbOpenNow) $('lb-del').hidden = !on;
-  if (changed) resetGallery(on ? 'all' : 'public');
+  if (changed) {
+    dlMap = {};
+    resetGallery(on ? 'all' : 'public');
+    if (on) { loadDownloads(); if (!$('admin-bg').hidden) updateDlBox(); }
+  }
 }
 function adminCheck(pass) {
   return fetchT(WORKER + '/admin/check', { method: 'POST', headers: { 'X-Admin-Pass': pass } }, 15000)
@@ -1398,6 +1520,390 @@ function deleteItem(id) {
     }
     if (!gItems.length && gDone) galleryMessage(t.galEmpty);
   }, function () { alert(t.delErr); });
+}
+
+/* ═══════════════════════════════════════════
+   DESCARGA MASIVA (solo admin, ordenador con Chrome/Edge)
+   · Escribe cada original en una carpeta elegida (File System Access API),
+     en streaming directo desde R2 → sin límite de tamaño ni de memoria.
+   · Reanudable: salta los archivos que ya están con el mismo tamaño.
+   · Marca lo descargado en el Worker (fotos-boda/admin/descargas.json).
+═══════════════════════════════════════════ */
+var dlMap = {};                 // { id: fecha ISO } de lo ya descargado
+var DL_CONC = 3;
+var bulk = null;                // estado de la descarga en curso
+
+function applyBulkUI() {
+  setText('dl-title', t.dlTitle);
+  setText('dl-new', t.dlNew);
+  setText('dl-all', t.dlAll);
+  setText('dlp-retry', t.dlRetry);
+  setText('dlp-warn', t.dlWarn);
+}
+
+function isTouchOnly() {
+  return window.matchMedia && matchMedia('(pointer: coarse)').matches && !matchMedia('(pointer: fine)').matches;
+}
+function canPickFolder() { return typeof window.showDirectoryPicker === 'function'; }
+
+function adminFetch(path, opts) {
+  opts = opts || {};
+  opts.headers = Object.assign({ 'X-Admin-Pass': adminPass }, opts.headers || {});
+  return fetchT(WORKER + path, opts, 30000).then(function (r) {
+    if (r.status === 401) { setAdmin(false); throw new Error('unauthorized'); }
+    if (!r.ok) throw httpError(r, path);
+    return r.json();
+  });
+}
+
+function loadDownloads() {
+  return adminFetch('/admin/downloads').then(function (d) {
+    dlMap = d.downloads || {};
+    refreshDoneBadges();
+    return dlMap;
+  }, function () { return dlMap; });
+}
+function refreshDoneBadges() {
+  if (!isAdmin) return;
+  var els = $('gallery-grid').querySelectorAll('.g-item');
+  for (var i = 0; i < els.length; i++) {
+    if (dlMap[els[i].getAttribute('data-id')]) addDoneBadge(els[i]);
+  }
+}
+
+// Lista completa (públicas + privadas) con metadatos, sin firmar
+function fetchExport() {
+  var all = [];
+  function page(after) {
+    return withRetry(function () {
+      return adminFetch('/admin/export?limit=1000' + (after ? '&after=' + encodeURIComponent(after) : ''));
+    }, 3, 'export').then(function (d) {
+      all = all.concat(d.items || []);
+      return d.cursor ? page(d.cursor) : all;
+    });
+  }
+  return page(null);
+}
+
+/* ── Nombres de archivo: AAAA-MM-DD_HH-MM[_Autor]_nombre.ext (hora de España) ── */
+var dtFmt = null;
+function fmtStamp(ms) {
+  try {
+    if (!dtFmt) dtFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+    var p = {};
+    dtFmt.formatToParts(new Date(ms)).forEach(function (x) { p[x.type] = x.value; });
+    return p.year + '-' + p.month + '-' + p.day + '_' + p.hour + '-' + p.minute;
+  } catch (e) {
+    var d = new Date(ms), z = function (n) { return (n < 10 ? '0' : '') + n; };
+    return d.getFullYear() + '-' + z(d.getMonth() + 1) + '-' + z(d.getDate()) + '_' + z(d.getHours()) + '-' + z(d.getMinutes());
+  }
+}
+function uploadMs(item) {
+  var n = Number(String(item.id).slice(0, 13));
+  return isFinite(n) ? 9999999999999 - n : (item.ts || Date.now());
+}
+function cleanAuthor(a) {
+  var s = String(a || '').normalize ? String(a || '').normalize('NFC') : String(a || '');
+  try { s = s.replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE00}-\u{FE0F}\u{200D}\u{E0000}-\u{E007F}]/gu, ''); } catch (e) {}
+  s = s.replace(/[<>:"\/\\|?*\u0000-\u001F\u007F]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').replace(/^[-.]+|[-.]+$/g, '');
+  return s.slice(0, 40).replace(/[-.]+$/, '');
+}
+function cleanName(n) {
+  var s = String(n || '').replace(/[<>:"\/\\|?*\u0000-\u001F\u007F]/g, '_').replace(/^\.+/, '');
+  return s || 'archivo';
+}
+// Asigna nombres deterministas a TODA la lista (así las reanudaciones coinciden)
+function assignNames(items) {
+  var used = { compartidas: {}, privadas: {} };
+  items.forEach(function (it) {
+    it.folder = it.private ? 'privadas' : 'compartidas';
+    var author = cleanAuthor(it.author);
+    var base = fmtStamp(uploadMs(it)) + (author ? '_' + author : '') + '_' + cleanName(it.name);
+    var dot = base.lastIndexOf('.');
+    var stem = dot > 0 ? base.slice(0, dot) : base, ext = dot > 0 ? base.slice(dot) : '';
+    var name = base, k = 2;
+    while (used[it.folder][name.toLowerCase()]) name = stem + '-' + (k++) + ext;
+    used[it.folder][name.toLowerCase()] = true;
+    it.fileName = name;
+  });
+  return items;
+}
+
+/* ── Panel de administración: recuento ── */
+var exportCache = null;
+function updateDlBox() {
+  var info = $('dl-info'), note = $('dl-note');
+  note.hidden = true;
+  if (isTouchOnly()) {
+    $('dl-new').disabled = $('dl-all').disabled = true;
+    note.textContent = t.dlMobile; note.hidden = false;
+    setText('dl-info', '');
+    return;
+  }
+  if (!canPickFolder()) { note.textContent = t.dlFallback; note.hidden = false; }
+  $('dl-new').disabled = $('dl-all').disabled = true;
+  setText('dl-info', t.dlCounting);
+  Promise.all([fetchExport(), loadDownloads()]).then(function (r) {
+    exportCache = r[0];
+    var all = r[0], fresh = all.filter(function (x) { return !dlMap[x.id]; });
+    var sum = function (a) { return a.reduce(function (s, x) { return s + (x.size || 0); }, 0); };
+    info.textContent = t.dlInfo(fresh.length, fmtBytes(sum(fresh)), all.length, fmtBytes(sum(all)));
+    setText('dl-new', t.dlNew + ' (' + fresh.length + ')');
+    setText('dl-all', t.dlAll + ' (' + all.length + ')');
+    $('dl-new').disabled = fresh.length === 0;
+    $('dl-all').disabled = all.length === 0;
+  }, function () { info.textContent = t.galError; });
+}
+$('admin-fab').addEventListener('click', function () { if (isAdmin && !(bulk && bulk.running)) updateDlBox(); });
+
+$('dl-new').addEventListener('click', function () { startBulk('new'); });
+$('dl-all').addEventListener('click', function () { startBulk('all'); });
+
+/* ── Panel de progreso ── */
+function showPanel(title) {
+  $('dl-panel').hidden = false;
+  setText('dlp-title', title);
+  $('dlp-errors').innerHTML = '';
+  $('dlp-retry').hidden = true;
+  $('dlp-fill').style.width = '0%';
+  setText('dlp-stats', '');
+  setText('dlp-current', '');
+  setText('dlp-cancel', t.dlCancel);
+}
+function panelError(it, msg) {
+  var li = document.createElement('li');
+  li.textContent = '✕ ' + (it.folder ? it.folder + '/' : '') + (it.fileName || it.name) + ' — ' + msg;
+  $('dlp-errors').appendChild(li);
+}
+function fmtEta(sec) {
+  if (!isFinite(sec) || sec <= 0) return '—';
+  if (sec < 60) return Math.ceil(sec) + ' s';
+  if (sec < 3600) return Math.ceil(sec / 60) + ' min';
+  return Math.floor(sec / 3600) + ' h ' + Math.ceil((sec % 3600) / 60) + ' min';
+}
+$('dlp-cancel').addEventListener('click', function () {
+  if (bulk && bulk.running) { bulk.cancel(); return; }
+  $('dl-panel').hidden = true;
+});
+$('dlp-retry').addEventListener('click', function () {
+  if (!bulk || bulk.running || !bulk.failed.length) return;
+  runQueue(bulk.failed.slice(), bulk.dir, bulk.title);
+});
+window.addEventListener('beforeunload', function (e) {
+  if (bulk && bulk.running) { e.preventDefault(); e.returnValue = t.leave; return t.leave; }
+});
+
+/* ── Marcas de descargado (por lotes) ── */
+function flushMarks(force) {
+  if (!bulk || !bulk.marks.length) return Promise.resolve();
+  if (!force && bulk.marks.length < 20) return Promise.resolve();
+  var ids = bulk.marks.splice(0, bulk.marks.length);
+  return withRetry(function () {
+    return adminFetch('/admin/downloads', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids: ids }) });
+  }, 3, 'marks').then(function () {
+    var now = new Date().toISOString();
+    ids.forEach(function (id) { dlMap[id] = now; });
+    refreshDoneBadges();
+  }, function () { if (bulk) bulk.marks = ids.concat(bulk.marks); });
+}
+
+/* ── URLs firmadas bajo demanda (lotes de 50, válidas 3 h) ── */
+function signBatch(items, withNames) {
+  var keys = items.map(function (x) { return x.orig; });
+  var names = {};
+  if (withNames) items.forEach(function (x) { names[x.orig] = x.fileName; });
+  return withRetry(function () {
+    return adminFetch('/admin/sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ keys: keys, names: names }) });
+  }, 3, 'sign').then(function (d) {
+    var at = Date.now();
+    items.forEach(function (x) { x.url = d.urls[x.orig]; x.signedAt = at; });
+  });
+}
+function ensureUrl(it, queue) {
+  if (it.url && Date.now() - it.signedAt < 2.5 * 3600 * 1000) return Promise.resolve(it.url);
+  if (it.signing) return it.signing.then(function () { return it.url; });   // cada uno recoge SU url
+  // firma este y los siguientes sin firmar de la cola
+  var start = queue.indexOf(it), batch = [];
+  for (var i = Math.max(0, start); i < queue.length && batch.length < 50; i++) {
+    var x = queue[i];
+    if (!x.signing && !(x.url && Date.now() - x.signedAt < 2.5 * 3600 * 1000)) batch.push(x);
+  }
+  if (batch.indexOf(it) === -1) batch.unshift(it);
+  var p = signBatch(batch, false).then(function () { batch.forEach(function (x) { x.signing = null; }); },
+    function (e) { batch.forEach(function (x) { x.signing = null; }); throw e; });
+  batch.forEach(function (x) { x.signing = p; });
+  return p.then(function () {
+    if (!it.url) throw new Error('sin URL firmada');
+    return it.url;
+  });
+}
+
+/* ── Escritura de un archivo en la carpeta ── */
+function getSubdir(name) {
+  if (!bulk.sub[name]) bulk.sub[name] = bulk.dir.getDirectoryHandle(name, { create: true });
+  return bulk.sub[name];
+}
+function writeOne(it, queue) {
+  var st = bulk;
+  return getSubdir(it.folder).then(function (dirH) {
+    // ¿Ya está y con el mismo tamaño? → saltar
+    return dirH.getFileHandle(it.fileName).then(function (fh) { return fh.getFile(); }).then(function (f) {
+      return f.size === it.size ? 'skip' : dirH;
+    }, function () { return dirH; });
+  }).then(function (res) {
+    if (res === 'skip') return 'skip';
+    var dirH = res, attempt = 0;
+    function tryOnce() {
+      attempt++;
+      it.loaded = 0;
+      var ctrl = new AbortController();
+      st.ctrls.push(ctrl);
+      var done = function () { st.ctrls = st.ctrls.filter(function (c) { return c !== ctrl; }); };
+      return ensureUrl(it, queue).then(function (url) {
+        return fetch(url, { signal: ctrl.signal });
+      }).then(function (r) {
+        if (r.status === 403) { it.url = null; throw new Error('403'); }   // URL caducada → se vuelve a firmar
+        if (!r.ok || !r.body) throw new Error('HTTP ' + r.status);
+        return dirH.getFileHandle(it.fileName, { create: true }).then(function (fh) {
+          return fh.createWritable().then(function (w) {
+            var counter = new TransformStream({
+              transform: function (chunk, c) { it.loaded += chunk.byteLength; c.enqueue(chunk); }
+            });
+            return r.body.pipeThrough(counter).pipeTo(w, { signal: ctrl.signal });
+          }).then(function () { return fh.getFile(); });
+        });
+      }).then(function (f) {
+        done();
+        if (it.size && f.size !== it.size) throw new Error('tamaño incorrecto (' + f.size + ' / ' + it.size + ')');
+        return 'ok';
+      }, function (e) {
+        done();
+        it.loaded = 0;
+        if (st.cancelled) throw e;
+        if (attempt >= 4) throw e;
+        return sleep([1000, 4000, 10000][attempt - 1] || 10000).then(tryOnce);
+      });
+    }
+    return tryOnce();
+  });
+}
+
+/* ── Respaldo sin selector de carpeta: descargas una a una ── */
+function runFallback(queue, title) {
+  bulk = { running: true, cancelled: false, marks: [], failed: [], ctrls: [], title: title,
+    cancel: function () { this.cancelled = true; } };
+  showPanel(title);
+  var i = 0;
+  function next() {
+    if (bulk.cancelled || i >= queue.length) {
+      bulk.running = false;
+      return flushMarks(true).then(function () {
+        setText('dlp-title', bulk.cancelled ? t.dlCancelled : t.dlFinished);
+        setText('dlp-cancel', t.dlClose);
+        setText('dlp-current', '');
+      });
+    }
+    var batch = queue.slice(i, i + 50).filter(function (x) { return !x.url; });
+    var p = batch.length ? signBatch(batch, true) : Promise.resolve();
+    return p.then(function () {
+      var it = queue[i++];
+      var a = document.createElement('a');
+      a.href = it.url; a.rel = 'noopener'; a.style.display = 'none';
+      document.body.appendChild(a); a.click(); a.parentNode.removeChild(a);
+      bulk.marks.push(it.id);
+      $('dlp-fill').style.width = Math.round(i / queue.length * 100) + '%';
+      setText('dlp-stats', i + ' / ' + queue.length);
+      setText('dlp-current', it.fileName);
+      return flushMarks(false).then(function () { return sleep(1500); }).then(next);
+    }, function (e) { panelError(queue[i] || {}, e.message); bulk.cancelled = true; return next(); });
+  }
+  return next();
+}
+
+/* ── Cola principal ── */
+function runQueue(queue, dir, title) {
+  bulk = { running: true, cancelled: false, dir: dir, sub: {}, marks: [], failed: [], ctrls: [],
+    title: title, ok: 0, skipped: 0,
+    cancel: function () { this.cancelled = true; this.ctrls.forEach(function (c) { try { c.abort(); } catch (e) {} }); } };
+  var st = bulk;
+  showPanel(title);
+  keepAwake(true);
+  var total = queue.reduce(function (s, x) { return s + (x.size || 0); }, 0);
+  var doneBytes = 0, doneFiles = 0, idx = 0;
+  var samples = [];
+  var timer = setInterval(function () {
+    var cur = queue.reduce(function (s, x) { return s + (x.loaded || 0); }, 0);
+    var b = doneBytes + cur, now = Date.now();
+    samples.push([now, b]);
+    while (samples.length > 2 && now - samples[0][0] > 8000) samples.shift();
+    var sp = samples.length > 1 ? (b - samples[0][1]) / ((now - samples[0][0]) / 1000) : 0;
+    $('dlp-fill').style.width = (total ? Math.min(100, Math.round(b / total * 100)) : 0) + '%';
+    setText('dlp-stats', t.dlStats(doneFiles, queue.length, fmtBytes(b), fmtBytes(total),
+      sp > 0 ? fmtBytes(sp) : '', fmtEta((total - b) / sp)));
+  }, 500);
+
+  function worker() {
+    if (st.cancelled || idx >= queue.length) return Promise.resolve();
+    var it = queue[idx++];
+    setText('dlp-current', it.folder + '/' + it.fileName);
+    return writeOne(it, queue).then(function (res) {
+      if (res === 'skip') st.skipped++; else st.ok++;
+      st.marks.push(it.id);
+    }, function (e) {
+      if (!st.cancelled) { st.failed.push(it); panelError(it, e && e.message || 'error'); }
+    }).then(function () {
+      it.loaded = 0;
+      doneFiles++; doneBytes += it.size || 0;
+      return flushMarks(false);
+    }).then(worker);
+  }
+  var ws = [];
+  for (var w = 0; w < Math.min(DL_CONC, queue.length); w++) ws.push(worker());
+  return Promise.all(ws).then(function () {
+    clearInterval(timer);
+    st.running = false;
+    keepAwake(uploading);
+    return flushMarks(true);
+  }).then(function () {
+    setText('dlp-title', st.cancelled ? t.dlCancelled : t.dlFinished);
+    setText('dlp-stats', t.dlSummary(st.ok, st.skipped, st.failed.length));
+    if (!st.cancelled) $('dlp-fill').style.width = '100%';
+    setText('dlp-current', '');
+    setText('dlp-cancel', t.dlClose);
+    $('dlp-retry').hidden = st.failed.length === 0 || st.cancelled;
+  });
+}
+
+function startBulk(mode) {
+  if (!isAdmin || (bulk && bulk.running)) return;
+  if (isTouchOnly()) { alert(t.dlMobile); return; }
+  var title = mode === 'new' ? t.dlNew : t.dlAll;
+  // El selector de carpeta debe abrirse directamente desde el clic
+  var pick = canPickFolder()
+    ? window.showDirectoryPicker({ id: 'boda-ns', mode: 'readwrite', startIn: 'downloads' })
+    : Promise.resolve(null);
+  pick.then(function (dir) {
+    closeAdmin();
+    showPanel(title);
+    setText('dlp-stats', t.dlPreparing);
+    setText('dlp-cancel', t.dlClose);
+    return Promise.all([fetchExport(), loadDownloads()]).then(function (r) {
+      var all = assignNames(r[0]);
+      var queue = mode === 'new' ? all.filter(function (x) { return !dlMap[x.id]; }) : all;
+      if (!queue.length) { setText('dlp-title', t.dlNothing); setText('dlp-stats', ''); return; }
+      if (!dir) {
+        if (!confirm(t.dlConfirmFallback.replace('{n}', queue.length))) { $('dl-panel').hidden = true; return; }
+        return runFallback(queue, title);
+      }
+      return runQueue(queue, dir, title);
+    });
+  }).catch(function (e) {
+    if (e && e.name === 'AbortError') return;          // el usuario cerró el selector
+    showPanel(title);
+    setText('dlp-title', t.dlPickErr);
+    setText('dlp-stats', String(e && e.message || e));
+    setText('dlp-cancel', t.dlClose);
+  });
 }
 
 /* ═══════════════════════════════════════════
@@ -1520,14 +2026,48 @@ function runSelfTests() {
       return post('/delete', JSON.stringify({ id: id }), { 'X-Admin-Pass': adminPass }).then(function (r2) { return r2.ok; });
     });
   });
+  test('T13', 'Descarga masiva sin contraseña → 401', function () {
+    return fetchT(WORKER + '/admin/export', {}, 15000).then(function (r) { return r.status === 401; });
+  });
+  test('T14', 'Miniaturas directas desde R2 (URL firmada) cargan', function () {
+    return getJSON('/list?limit=5').then(function (d) {
+      var it = (d.items || []).filter(function (x) { return x.thumbSrc; })[0];
+      if (!it) return !(d.items || []).length;       // galería vacía: nada que comprobar
+      return new Promise(function (res) {
+        var img = new Image();
+        img.onload = function () { res(img.naturalWidth > 0); };
+        img.onerror = function () { res(false); };
+        img.src = it.thumbSrc;
+      });
+    });
+  });
+  test('T15', 'Exportación + firma de un original + registro de descargas (admin)', function () {
+    if (!isAdmin) return 'skip';
+    var h = { headers: { 'X-Admin-Pass': adminPass } };
+    return getJSON('/admin/export?limit=5', h).then(function (d) {
+      if (!d.ok) return false;
+      return getJSON('/admin/downloads', h).then(function (dl) {
+        if (!dl.ok) return false;
+        if (!d.items.length) return true;
+        return post('/admin/sign', JSON.stringify({ keys: [d.items[0].orig] }), { 'X-Admin-Pass': adminPass })
+          .then(function (r) { return r.json(); })
+          .then(function (s) {
+            var ctrl = new AbortController();
+            return fetch(s.urls[d.items[0].orig], { signal: ctrl.signal }).then(function (r) { var ok = r.ok; ctrl.abort(); return ok; });
+          });
+      });
+    });
+  });
   sum();
 }
 if (/[?&]test=1/.test(location.search)) setTimeout(runSelfTests, 2500);
 
 /* INIT */
 applyUI();
+applyBulkUI();
 initInfiniteScroll();
 loadPage();
 </script>
 </body>
 </html>
+

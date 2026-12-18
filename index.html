@@ -396,15 +396,20 @@ footer{position:relative;z-index:1;text-align:center;padding:28px 16px calc(64px
    CONFIG
 ═══════════════════════════════════════════ */
 var WORKER = 'https://proud-poetry-a0c7.salherm1.workers.dev';
+var MPU_THRESHOLD_OVERRIDE = 0;
 (function () {
   // Solo para pruebas locales: ?api=http://... (ignorado en producción)
   var h = location.hostname;
   if (h === 'localhost' || h === '127.0.0.1') {
     var m = location.search.match(/[?&]api=([^&]+)/);
     if (m) WORKER = decodeURIComponent(m[1]);
+    var mm = location.search.match(/[?&]mpu=(\d+)/);       // tests: umbral en MB
+    if (mm) MPU_THRESHOLD_OVERRIDE = Number(mm[1]) * 1024 * 1024;
   }
 })();
-var MAX_BYTES      = 2 * 1024 * 1024 * 1024;   // 2 GB por archivo
+var MAX_BYTES      = 10 * 1024 * 1024 * 1024;  // 10 GB por archivo
+var MPU_THRESHOLD  = 100 * 1024 * 1024;        // a partir de 100 MB se sube por partes
+var MPU_CONC       = 3;                        // trozos en paralelo
 var PAGE_SIZE      = 48;
 var THUMB_MAX      = 480;
 var UPLOAD_CONC    = 2;
@@ -437,7 +442,7 @@ var T = {
     download: '⬇ Descarregar original', notPlayable: 'Aquest navegador no pot mostrar aquest format. Pots descarregar l\'original.',
     loadingOrig: 'Carregant original...',
     errEmpty: 'Selecciona almenys una foto o vídeo',
-    errTooBig: function (names) { return 'Massa grans (màx. 2 GB): ' + names; },
+    errTooBig: function (names) { return 'Massa grans (màx. 10 GB): ' + names; },
     errType: function (names) { return 'Format no admès: ' + names; },
     errSome: function (n) { return n + (n === 1 ? ' arxiu no s\'ha pogut pujar.' : ' arxius no s\'han pogut pujar.') + '\nComprova la connexió i torna a provar.'; },
     partialOk: function (n) { return n + ' pujats correctament ✓'; },
@@ -494,7 +499,7 @@ var T = {
     download: '⬇ Descargar original', notPlayable: 'Este navegador no puede mostrar este formato. Puedes descargar el original.',
     loadingOrig: 'Cargando original...',
     errEmpty: 'Selecciona al menos una foto o vídeo',
-    errTooBig: function (names) { return 'Demasiado grandes (máx. 2 GB): ' + names; },
+    errTooBig: function (names) { return 'Demasiado grandes (máx. 10 GB): ' + names; },
     errType: function (names) { return 'Formato no admitido: ' + names; },
     errSome: function (n) { return n + (n === 1 ? ' archivo no se ha podido subir.' : ' archivos no se han podido subir.') + '\nComprueba la conexión y pulsa Reintentar.'; },
     partialOk: function (n) { return n + ' subidos correctamente ✓'; },
@@ -551,7 +556,7 @@ var T = {
     download: '⬇ Download original', notPlayable: "This browser can't display this format. You can download the original.",
     loadingOrig: 'Loading original...',
     errEmpty: 'Select at least one photo or video',
-    errTooBig: function (names) { return 'Too large (max 2 GB): ' + names; },
+    errTooBig: function (names) { return 'Too large (max 10 GB): ' + names; },
     errType: function (names) { return 'Unsupported format: ' + names; },
     errSome: function (n) { return n + (n === 1 ? " file couldn't be uploaded." : " files couldn't be uploaded.") + '\nCheck your connection and tap Retry.'; },
     partialOk: function (n) { return n + ' uploaded ✓'; },
@@ -933,13 +938,13 @@ function putFile(url, file, contentType, onProgress) {
     }, 5000);
     function done(fn, arg) { clearInterval(watchdog); fn(arg); }
     xhr.open('PUT', url);
-    xhr.setRequestHeader('Content-Type', contentType);
+    if (contentType) xhr.setRequestHeader('Content-Type', contentType);
     xhr.upload.onprogress = function (e) {
       last = Date.now();
       if (e.lengthComputable) onProgress(e.loaded);
     };
     xhr.onload = function () {
-      if (xhr.status >= 200 && xhr.status < 300) done(resolve);
+      if (xhr.status >= 200 && xhr.status < 300) done(resolve, xhr.getResponseHeader('ETag'));
       else { var e = new Error('put-' + xhr.status); e.status = xhr.status; done(reject, e); }
     };
     xhr.onerror = function () { done(reject, new Error('put-network')); };
@@ -968,10 +973,125 @@ function register(key, thumb, author, comment) {
   }, 5, 'register');
 }
 
+/* ── Subida por partes (archivos grandes) ─────────────────────────
+   Trozos de 50 MB, 3 en paralelo, cada uno con sus reintentos.
+   El progreso se guarda en el móvil: si se recarga la página y se vuelve
+   a elegir el mismo archivo, continúa donde iba. */
+function mpuPost(path, body) {
+  return withRetry(function () {
+    return fetchT(WORKER + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }, 30000)
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            var e = httpError(r, path); e.code = d && d.error; throw e;
+          });
+        }
+        return r.json();
+      });
+  }, 4, path);
+}
+function mpuStoreKey(f, priv) { return 'boda_mpu:' + f.name + '|' + f.size + '|' + f.lastModified + '|' + (priv ? 1 : 0); }
+function mpuLoad(k) {
+  try { var s = JSON.parse(localStorage.getItem(k)); if (s && s.uploadId && Date.now() - s.at < 5 * 86400000) return s; } catch (e) {}
+  return null;
+}
+function mpuSave(k, s) { try { localStorage.setItem(k, JSON.stringify(s)); } catch (e) {} }
+function mpuClear(k) { try { localStorage.removeItem(k); } catch (e) {} }
+
+function uploadMultipart(entry, priv, onBytes, isRetry) {
+  var file = entry.file, sk = mpuStoreKey(file, priv);
+  var st = mpuLoad(sk);
+  var urls = {};
+  var started = st ? Promise.resolve(st) : mpuPost('/mpu/create', { name: file.name, type: file.type || '', size: file.size, private: !!priv })
+    .then(function (c) {
+      st = { key: c.key, uploadId: c.uploadId, partSize: c.partSize, parts: c.parts, etags: {}, at: Date.now() };
+      mpuSave(sk, st);
+      return st;
+    });
+  return started.then(function () {
+    var ps = st.partSize, n = st.parts;
+    var partLoaded = {};
+    function partLen(i) { return Math.min(ps, file.size - (i - 1) * ps); }
+    function report() {
+      var b = 0, i;
+      for (i in st.etags) b += partLen(Number(i));
+      for (i in partLoaded) b += partLoaded[i];
+      entry.loaded = Math.min(file.size, b); onBytes();
+      setEntryState(entry, 'uploading', Math.round(entry.loaded / file.size * 100));
+    }
+    var pending = [];
+    for (var i = 1; i <= n; i++) if (!st.etags[i]) pending.push(i);
+    report();
+    function urlFor(p) {
+      var u = urls[p];
+      if (u && Date.now() - u.at < 10 * 60000) return Promise.resolve(u.url);
+      var idx = pending.indexOf(p), batch = [p];
+      for (var k = idx + 1; k < pending.length && batch.length < 20; k++) {
+        var q = pending[k];
+        if (!st.etags[q] && !(urls[q] && Date.now() - urls[q].at < 10 * 60000)) batch.push(q);
+      }
+      return mpuPost('/mpu/sign', { key: st.key, uploadId: st.uploadId, parts: batch }).then(function (d) {
+        var at = Date.now();
+        batch.forEach(function (q) { urls[q] = { url: d.urls[q], at: at }; });
+        return urls[p].url;
+      });
+    }
+    function sendPart(p) {
+      var attempt = 0;
+      function once() {
+        attempt++;
+        partLoaded[p] = 0;
+        return urlFor(p).then(function (url) {
+          var blob = file.slice((p - 1) * ps, (p - 1) * ps + partLen(p));
+          return putFile(url, blob, null, function (loaded) { partLoaded[p] = loaded; report(); });
+        }).then(function (etag) {
+          if (!etag) { var e = new Error('no-etag'); e.permanent = true; throw e; }   // falta ExposeHeaders ETag en CORS
+          delete partLoaded[p];
+          st.etags[p] = etag; st.at = Date.now();
+          mpuSave(sk, st);
+          report();
+        }).catch(function (e) {
+          delete partLoaded[p];
+          if (e && e.status === 404) { e.stale = true; throw e; }       // la subida ya no existe
+          if (e && (e.permanent || attempt >= 6)) throw e;
+          if (e && e.status === 403) delete urls[p];                    // URL caducada → firmar de nuevo
+          console.warn('[mpu] trozo ' + p + ' intento ' + attempt + ':', e && e.message);
+          return sleep([1000, 2000, 4000, 8000, 15000][attempt - 1] || 15000).then(once);
+        });
+      }
+      return once();
+    }
+    var next = 0;
+    function worker() {
+      if (next >= pending.length) return Promise.resolve();
+      var p = pending[next++];
+      return sendPart(p).then(worker);
+    }
+    var ws = [];
+    for (var w = 0; w < Math.min(MPU_CONC, pending.length); w++) ws.push(worker());
+    return Promise.all(ws).then(function () {
+      var parts = [];
+      for (var i = 1; i <= n; i++) parts.push({ partNumber: i, etag: st.etags[i] });
+      return mpuPost('/mpu/complete', { key: st.key, uploadId: st.uploadId, size: file.size, parts: parts });
+    });
+  }).then(function () {
+    mpuClear(sk);
+    return { key: st.key };
+  }, function (e) {
+    // Subida caducada/inválida guardada de otra vez → empezamos de cero (una sola vez)
+    if (!isRetry && e && (e.stale || e.code === 'complete-failed' || e.code === 'size-mismatch')) {
+      mpuClear(sk);
+      return uploadMultipart(entry, priv, onBytes, true);
+    }
+    throw e;
+  });
+}
+
 function uploadEntry(entry, author, comment, priv, onBytes) {
   var file = entry.file;
   setEntryState(entry, 'uploading', 0);
   return Promise.resolve(entry.thumbPromise).then(function () {
+    if (file.size > (MPU_THRESHOLD_OVERRIDE || MPU_THRESHOLD)) return uploadMultipart(entry, priv, onBytes);
     // El PUT se reintenta con una URL firmada nueva cada vez
     var attempt = 0;
     function tryPut() {
@@ -1952,8 +2072,12 @@ function runSelfTests() {
       .then(function (r) { return r.json(); })
       .then(function (d) { return d.ok && /X-Amz-Signature=/.test(d.url) && d.contentType === 'image/jpeg'; });
   });
-  test('T04', '/presign rechaza > 2 GB (413)', function () {
-    return post('/presign', JSON.stringify({ name: 'grande.mp4', type: 'video/mp4', size: 3 * 1024 * 1024 * 1024 })).then(function (r) { return r.status === 413; });
+  test('T04', 'Límite 10 GB: > 10 GB rechazado; > 5 GB va por partes (413)', function () {
+    var G = 1024 * 1024 * 1024;
+    return Promise.all([
+      post('/mpu/create', JSON.stringify({ name: 'grande.mp4', type: 'video/mp4', size: 11 * G })),
+      post('/presign', JSON.stringify({ name: 'grande.mp4', type: 'video/mp4', size: 6 * G })),
+    ]).then(function (r) { return r[0].status === 413 && r[1].status === 413; });
   });
   test('T05', '/presign rechaza formato no multimedia (415)', function () {
     return post('/presign', JSON.stringify({ name: 'virus.exe', type: 'application/x-msdownload', size: 10 })).then(function (r) { return r.status === 415; });
@@ -2070,4 +2194,3 @@ loadPage();
 </script>
 </body>
 </html>
-
